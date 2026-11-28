@@ -68,7 +68,7 @@ function vScene(){
   const pages = sc.pages ? R(sc.pages) : null;
   const pi = pages ? Math.min(S.page || 0, pages.length - 1) : 0, pg = pages ? pages[pi] : null;
   const last = !pages || pi === pages.length - 1;
-  const bg = (last && S.ovr) || (pg && pg.bg) || R(sc.bg), who = pg && ('who' in pg) ? pg.who : sc.who, place = (pg && pg.place) || sc.place;
+  const bg = (last && S.ovr) || (pg && pg.bg) || R(sc.bg), who = pg && ('who' in pg) ? pg.who : R(sc.who), place = (pg && pg.place) || sc.place;
   const text = (pg ? R(pg.text) : R(sc.text)).filter(Boolean);
   const pend = S.pendingFx; S.pendingFx = null;
   const para = (p) => `<p class="${p.startsWith('"') ? 'say' : ''}">${tx(p)}</p>`;
@@ -93,7 +93,7 @@ function vScene(){
 function vOut(){
   const sc = SCENES[S.scene], o = S.out;
   return `<div class="scene fade-in">
-    <div class="vis">${plate(o.img || R(sc.bg), o.who !== undefined ? o.who : sc.who, sc.place)}</div><div class="col">
+    <div class="vis">${plate(o.img || R(sc.bg), o.who !== undefined ? o.who : R(sc.who), sc.place)}</div><div class="col">
     <h2>${tx(R(sc.title))}</h2>
     <div class="prose">${o.text.map(p => `<p class="${p.startsWith('"') ? 'say' : ''}">${tx(p)}</p>`).join('')}</div>
     ${fxChips(o.fx)}
@@ -338,7 +338,7 @@ function choose(i){
   if(c.ask){ if(c.img) S.ovr = c.img; S.asked = S.asked || {}; S.asked[i] = true; S.talk = (S.talk || []).concat([{ q:c.t, a:R(c.reply) }]); const sh = applyFx(c.fx); if(sh.length) setTimeout(() => toastText(sh.map(x => x.t).join(' · ')), 50); render(); const ts = document.querySelectorAll('.talk'); if(ts.length) ts[ts.length - 1].scrollIntoView({ behavior:'smooth', block:'nearest' }); return; }
   if(c.refund) S.flights = Math.min(SEAS()[S.season].flights, S.flights + 1);
   const shown = applyFx(c.fx);
-  if(c.out){ S.out = { text:R(c.out), fx:shown, go:c.go, img:c.img, who:c.who }; S.screen = 'out'; render(); return scrollTo(0, 0); }
+  if(c.out){ const pgs = sc.pages ? R(sc.pages) : null, lastPg = pgs ? pgs[pgs.length - 1] : null; S.out = { text:R(c.out), fx:shown, go:c.go, img:c.img || S.ovr || (lastPg && lastPg.bg) || R(sc.bg), who:c.who !== undefined ? c.who : (lastPg && 'who' in lastPg ? lastPg.who : undefined) }; S.screen = 'out'; render(); return scrollTo(0, 0); }
   if(shown.length && (!c.go || c.go === 'map')) setTimeout(() => toastText(shown.map(x => x.t).join(' · ')), 50);
   else if(shown.length) S.pendingFx = shown;
   navigate(c.go);
