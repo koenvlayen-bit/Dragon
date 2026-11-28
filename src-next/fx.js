@@ -1,6 +1,6 @@
 /* ═══════════ VISUALS: art fallbacks, ambient motion, video ═══════════ */
 // New scene art falls back to the nearest existing painting until it is uploaded
-const ART_FALLBACK = { C01:'A1',C01b:'A1',C02:'A1',C03:'A1',C04:'A8',C05:'A1',C06:'A5',C08:'A5',C09:'A5',C10:'A4',C11:'A4',C12:'A4',C13:'A4',C14:'A8',C15:'A8',C16:'A6',C17:'A7',C18:'A9',C19:'A9',C20:'A9',C21:'A4',C22:'A4',C23:'A7',C24:'A4',C25:'A3',C26:'A3',C27:'A4',C28:'A8',C29:'A8',C30:'A8',C31:'A7' };
+const ART_FALLBACK = { C01:'A1',C01b:'A1',C02:'A1',C03:'A1',C04:'A8',C05:'A1',C06:'A5',C08:'A5',C09:'A5',C10:'A4',C11:'A4',C12:'A4',C13:'A4',C14:'A8',C15:'A8',C16:'A6',C17:'A7',C18:'A9',C19:'A9',C20:'A9',C21:'A4',C22:'A4',C23:'A7',C24:'A4',C25:'A3',C26:'A3',C27:'A4',C28:'A8',C29:'A8',C30:'A8',C31:'A7', D01:'A8',D03:'A10',D04:'A10',D05:'A10',D06:'A5',D07:'A5',D08:'C17',D09:'C23',D10:'C22',D11:'C08',D12:'A9',D13:'C23',D14:'A4',D15:'A4',D16:'C25',D17:'A7',D18:'A7',D19:'A11',D20:'A7',D21:'A7',D22:'A11',D23:'A11',D24:'C31',D25:'A11',D26:'A15' };
 // Codes that have a looping video clip (art/<code>.mp4)
 const ART_VIDEO = new Set(['C01','C01b','C12','C15']);
 // Ambient motion per painting
@@ -10,6 +10,7 @@ const AMBIENT = {
   C01:'', C01b:'', C02:'steam snow', C03:'snow', C04:'snow', C05:'steam', C06:'snow embers', C08:'embers glow', C09:'snow', C10:'snow',
   C11:'snow', C12:'', C13:'snow', C14:'snow', C15:'', C16:'embers glow', C17:'ash', C18:'snow', C19:'steam', C20:'mist', C21:'snow',
   C22:'embers', C23:'snow', C24:'steam', C25:'', C26:'ash', C27:'snow', C28:'snow', C29:'glow', C30:'', C31:'snow',
+  D01:'snow', D03:'mist', D04:'steam embers', D05:'snow', D06:'embers', D07:'dust', D08:'ash', D09:'snow', D10:'embers', D11:'embers glow', D12:'mist', D13:'snow', D14:'snow', D15:'steam', D16:'', D17:'ash', D18:'snow', D19:'dust', D20:'snow', D21:'snow', D22:'snow', D23:'steam glow', D24:'snow', D25:'fire', D26:'dust glow'
 };
 function artImg(code, cls){
   const fb = ART_FALLBACK[code];

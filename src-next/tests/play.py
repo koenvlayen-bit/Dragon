@@ -14,7 +14,9 @@ with sync_playwright() as p:
     def shot(n):
         if shots: pg.screenshot(path=f'/var/tmp/eh-next/shots/{n}.png', full_page=True)
     shot('00_title')
-    if '--start3' in sys.argv:
+    if '--start2' in sys.argv:
+        pg.evaluate("()=>{S=freshState();S.name='Testwing';S.stage=2;S.hp=S.maxHp=95;S.flags.goblins='allied';S.flags.knowsVexar=true;S.flags.aurelia=(Math.random()<.5?'free':'held');S.places.kettle='saved';S.hope=40;startChapter2();}")
+    elif '--start3' in sys.argv:
         pg.evaluate("()=>{S=freshState();S.name='Testwing';S.stage=2;S.hp=S.maxHp=110;S.flags.goblins='allied';S.flags.vexar=(Math.random()<.5?'fled':'freed');S.flags.chainsLore=true;S.hope=45;startChapter3();}")
     else:
         pg.click('[data-a=new]'); pg.wait_for_timeout(200)

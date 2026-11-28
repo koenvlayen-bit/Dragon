@@ -34,7 +34,7 @@ function vTitle(){
   const has = !!load();
   return `<div class="title fade-in">
     <img class="egg" src="../art/egg.webp" alt="">
-    <div><h1>Eternal Hoard</h1><div class="sub" style="margin-top:10px">The Last Warmth</div></div>
+    <div><h1>Eternal Hoard</h1><div class="sub" style="margin-top:10px">The Dragon Saga</div></div>
     <div class="stack">
       ${has ? `<button class="btn primary" data-a="continue">Continue</button>` : ''}
       <button class="btn ${has ? '' : 'primary'}" data-a="new">${has ? 'New saga' : 'Begin'}</button>
