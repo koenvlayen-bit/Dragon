@@ -46,9 +46,9 @@ const STAGES = ['Hatchling','Whelp','Young dragon'];
 const STAGE_HP = [50, 64, 80];
 const STAGE_POW = [1, 1.2, 1.4];
 const SEASONS = [
-  { id:'thaw',   name:'The Thaw',     flights:3 },
+  { id:'thaw',   name:'The Thaw',     flights:2 },
   { id:'summer', name:'Short Summer', flights:3 },
-  { id:'ashfall',name:'Ashfall',      flights:3 },
+  { id:'ashfall',name:'Ashfall',      flights:2 },
   { id:'winter', name:'Long Winter',  flights:2 },
 ];
 
@@ -76,6 +76,7 @@ const GUARD = {
 const ENEMIES = {
   pup:    { name:'Frost Wolf',     art:'V3', sil:'wolf',   hp:11, tags:['beast','frost'], moves:['bite','bite','howl'] },
   wolf:   { name:'Frost Wolf',     art:'V3', sil:'wolf',   hp:17, tags:['beast','frost'], moves:['bite','lunge','howl','bite'] },
+  aldric: { name:'Ser Aldric',     art:'V1', sil:'knight', hp:40, tags:['human','quench'], moves:['lance','shield','lance','douse'], silver:22 },
   knight: { name:'Quench Knight',  art:'V1', sil:'knight', hp:34, tags:['human','quench'], moves:['lance','douse','shield'], silver:22 },
   warden: { name:'Frost Warden',   art:'V2', sil:'warden', hp:26, tags:['human','quench'], moves:['chill','chain','mend'], silver:16 },
   grinder:{ name:'The Grinder',    art:'V4', sil:'troll',  hp:92, tags:['frost','boss'], moves:['windup','smash','grab','rime'] },
@@ -100,7 +101,7 @@ const ENCOUNTERS = {
   pup:     { foes:['pup'], bg:'A1', flee:false },
   wolves:  { foes:['wolf','wolf'], bg:'A8', flee:true, meat:true },
   pack:    { foes:['wolf','wolf','wolf'], bg:'A8', flee:true, meat:true },
-  patrol:  { foes:['knight'], bg:'A9', flee:false },
+  patrol:  { foes:['aldric'], bg:'C18', flee:false },
   raid:    { foes:['knight','warden'], bg:'A4', flee:false },
   grinder: { foes:['grinder'], bg:'A8', flee:false, dawn:9 },
 };
@@ -119,6 +120,14 @@ const PLACES = {
   hold:   { name:'The Grey Hold',  x:61, y:9,  icon:'♜', kind:'locked',  blurb:'Fortress of the Quench. Its bells have rung for three hundred years. Chapter 2.' },
 };
 const VILLAGES = ['kettle','ashby','hollin'];
+
+/* Saga structure of chapter one: one Part per season */
+const PARTS1 = [
+  { num:'Part I',   title:'The Last Egg',             bg:'C01', open:'egg' },
+  { num:'Part II',  title:'Riders in Grey',           bg:'C18', open:'summer' },
+  { num:'Part III', title:'The Quench Comes South',   bg:'C23', open:'ashfall' },
+  { num:'Part IV',  title:'The Long Night',           bg:'C28', open:'winter' },
+];
 
 const UPGRADES = [
   { id:'vents', name:'Deeper Vents', max:3, cost:[50,110,180], d:(l) => `Open the old fire-vents. Warmth reaches ${l ? 'even ' : ''}further (+7 range).` },

@@ -7,7 +7,7 @@ rnd=random.Random(seed)
 errors=[]; log=[]
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':390,'height':844})
-    pg.on('pageerror',lambda e: errors.append(str(e)))
+    pg.on('pageerror',lambda e: errors.append(str(e.stack)[:600]))
     pg.on('console',lambda m: m.type=='error' and 'Failed to load' not in m.text and 'fonts' not in m.text and errors.append('console '+m.text))
     pg.goto(U); pg.wait_for_timeout(500)
     pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300)
@@ -44,8 +44,27 @@ with sync_playwright() as p:
             for key in ['color','horns','hide','tail','element']:
                 opts=pg.locator(f'[data-a=look][data-k={key}]'); opts.nth(rnd.randrange(opts.count())).click(); pg.wait_for_timeout(30)
             pg.fill('#name-in','Testwing'); pg.click('[data-a=hatch]'); pg.wait_for_timeout(80)
+        elif scr=='card':
+            if shots and ('card_'+str(st['season'])) not in seen: seen.add('card_'+str(st['season'])); shot('card_%d_%d'%(pg.evaluate("S.chapter||1"),st['season']))
+            pg.click('[data-a=card]'); pg.wait_for_timeout(60)
         elif scr=='battle':
             battles+=1
+            k=pg.evaluate("S.battle.enc+':'+S.battle.saga+':'+S.battle.turn")
+            if k.endswith(':1') and ('B'+k) not in seen: seen.add('B'+k); log.append('fight '+k)
+            if pg.evaluate("!!(S.battle && S.battle.beat)"):
+                bid=pg.evaluate("S.battle.beat"); log.append('beat '+bid)
+                if shots: shot('beat_'+bid)
+                bb=pg.locator('[data-a=beat]'); bb.nth(rnd.randrange(bb.count())).click(); pg.wait_for_timeout(200)
+                for _ in range(40):
+                    if not pg.evaluate("S.battle && S.battle.busy"): break
+                    pg.wait_for_timeout(150)
+                continue
+            if pg.locator('[data-a=auto]:not([disabled])').count() and rnd.random()<.3:
+                log.append('auto'); pg.click('[data-a=auto]')
+                for _ in range(200):
+                    if pg.evaluate("!S.battle"): break
+                    pg.wait_for_timeout(100)
+                continue
             if shots and battles in (1,8,40): shot(f'battle_{battles}')
             busy=pg.evaluate("S.battle && S.battle.busy")
             if busy: pg.wait_for_timeout(200); continue
@@ -68,9 +87,12 @@ with sync_playwright() as p:
             if shots and ('map%d'%st['season']) not in seen: seen.add('map%d'%st['season']); shot('map_%d'%st['season'])
             evs=pg.evaluate("Object.keys(PL()).filter(id=>eventAt(id))")
             # sometimes visit lair to buy
-            if rnd.random()<.3:
+            if rnd.random()<.45:
                 lid=pg.evaluate("Object.keys(PL()).find(k=>PL()[k].kind==='lair')"); pg.click(f'[data-a=sel][data-v={lid}]'); pg.click('[data-a=lair]'); pg.wait_for_timeout(50)
                 if shots and 'lair' not in seen: seen.add('lair'); shot('lair')
+                tk=pg.locator('[data-a=talk]')
+                if tk.count():
+                    tk.nth(0).click(); pg.wait_for_timeout(50); log.append('talk'); continue
                 for u in ['vents','pool','forge']:
                     bb=pg.locator(f'[data-a=buy][data-v={u}]:not([disabled])')
                     if bb.count(): bb.click(); pg.wait_for_timeout(30)
@@ -80,6 +102,9 @@ with sync_playwright() as p:
             else:
                 pg.click('[data-a=endseason]'); pg.click('[data-a=endseason]'); pg.wait_for_timeout(60)
         elif scr=='lair':
+            tk=pg.locator('[data-a=talk]')
+            if tk.count() and rnd.random()<.8:
+                tk.nth(0).click(); pg.wait_for_timeout(50); log.append('talk'); continue
             pg.click('[data-a=map]')
         elif scr=='report':
             if shots: shot('report_%d'%st['season'])

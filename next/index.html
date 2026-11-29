@@ -250,6 +250,36 @@ canvas.amb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 .pagebar{display:flex;gap:6px;justify-content:center;padding-top:2px}
 .pagebar i{width:7px;height:7px;border-radius:50%;background:var(--line)}.pagebar i.on{background:var(--gold)}
 .plate .who,.plate .place{z-index:3}
+
+/* saga: chapter and part cards */
+.card{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;cursor:pointer;background:#000;overflow:hidden}
+.card-bg{position:absolute;inset:0}
+.card-bg .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;filter:saturate(.85)}
+.card-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 50%,rgba(0,0,0,.15),rgba(0,0,0,.8))}
+.card-bg canvas.amb{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.card-in{position:relative;z-index:2;padding:24px;display:grid;gap:10px;animation:cardin 1.4s ease both}
+.card .kicker{font-family:var(--f-d);font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--frost)}
+.card .num{font-family:var(--f-d);font-weight:900;font-size:clamp(44px,12vw,84px);line-height:1;color:var(--gold-hi);text-shadow:0 0 30px rgba(240,196,74,.35)}
+.card h1{font-size:clamp(24px,6vw,38px);color:var(--parch)}
+.card .sub{font-style:italic;color:var(--dim)}
+.card .tap{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));left:0;right:0;z-index:2;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);animation:pulse 2.4s ease-in-out infinite}
+@keyframes cardin{from{opacity:0;transform:translateY(14px) scale(.98);letter-spacing:.06em}to{opacity:1;transform:none}}
+@keyframes pulse{50%{opacity:.35}}
+
+/* saga battles: moments inside a fight */
+.beatimg{position:absolute;inset:0;z-index:3;animation:beatin .9s ease both}
+.beatimg .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.beat-on .arena .who{position:absolute;left:12px;bottom:10px;z-index:5;display:flex;align-items:flex-end;gap:10px}
+.beat-on .arena::after{z-index:4}
+.beat-k{font-family:var(--f-d);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember-hi)}
+.beat-on h2{color:var(--gold-hi)}
+@keyframes beatin{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+.saga-hint{color:var(--ember-hi);opacity:.8}
+.small-btn{font-size:14px;padding:9px 14px}
+
+/* fireside conversations */
+.fireside{display:grid;gap:8px;border:1px solid #3a2a20;border-radius:14px;padding:12px;background:linear-gradient(180deg,rgba(193,72,31,.10),transparent)}
+.fireside .label{color:var(--ember-hi)}
 </style></head><body><div id="app"></div><script>
 const SIL = {
   troll: `<svg viewBox="0 0 220 230" class="cs-svg sil"><defs><linearGradient id="trg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4234"/><stop offset=".5" stop-color="#191d16"/><stop offset="1" stop-color="#0b0d0a"/></linearGradient></defs>
@@ -318,9 +348,9 @@ const STAGES = ['Hatchling','Whelp','Young dragon'];
 const STAGE_HP = [50, 64, 80];
 const STAGE_POW = [1, 1.2, 1.4];
 const SEASONS = [
-  { id:'thaw',   name:'The Thaw',     flights:3 },
+  { id:'thaw',   name:'The Thaw',     flights:2 },
   { id:'summer', name:'Short Summer', flights:3 },
-  { id:'ashfall',name:'Ashfall',      flights:3 },
+  { id:'ashfall',name:'Ashfall',      flights:2 },
   { id:'winter', name:'Long Winter',  flights:2 },
 ];
 
@@ -348,6 +378,7 @@ const GUARD = {
 const ENEMIES = {
   pup:    { name:'Frost Wolf',     art:'V3', sil:'wolf',   hp:11, tags:['beast','frost'], moves:['bite','bite','howl'] },
   wolf:   { name:'Frost Wolf',     art:'V3', sil:'wolf',   hp:17, tags:['beast','frost'], moves:['bite','lunge','howl','bite'] },
+  aldric: { name:'Ser Aldric',     art:'V1', sil:'knight', hp:40, tags:['human','quench'], moves:['lance','shield','lance','douse'], silver:22 },
   knight: { name:'Quench Knight',  art:'V1', sil:'knight', hp:34, tags:['human','quench'], moves:['lance','douse','shield'], silver:22 },
   warden: { name:'Frost Warden',   art:'V2', sil:'warden', hp:26, tags:['human','quench'], moves:['chill','chain','mend'], silver:16 },
   grinder:{ name:'The Grinder',    art:'V4', sil:'troll',  hp:92, tags:['frost','boss'], moves:['windup','smash','grab','rime'] },
@@ -372,7 +403,7 @@ const ENCOUNTERS = {
   pup:     { foes:['pup'], bg:'A1', flee:false },
   wolves:  { foes:['wolf','wolf'], bg:'A8', flee:true, meat:true },
   pack:    { foes:['wolf','wolf','wolf'], bg:'A8', flee:true, meat:true },
-  patrol:  { foes:['knight'], bg:'A9', flee:false },
+  patrol:  { foes:['aldric'], bg:'C18', flee:false },
   raid:    { foes:['knight','warden'], bg:'A4', flee:false },
   grinder: { foes:['grinder'], bg:'A8', flee:false, dawn:9 },
 };
@@ -391,6 +422,14 @@ const PLACES = {
   hold:   { name:'The Grey Hold',  x:61, y:9,  icon:'♜', kind:'locked',  blurb:'Fortress of the Quench. Its bells have rung for three hundred years. Chapter 2.' },
 };
 const VILLAGES = ['kettle','ashby','hollin'];
+
+/* Saga structure of chapter one: one Part per season */
+const PARTS1 = [
+  { num:'Part I',   title:'The Last Egg',             bg:'C01', open:'egg' },
+  { num:'Part II',  title:'Riders in Grey',           bg:'C18', open:'summer' },
+  { num:'Part III', title:'The Quench Comes South',   bg:'C23', open:'ashfall' },
+  { num:'Part IV',  title:'The Long Night',           bg:'C28', open:'winter' },
+];
 
 const UPGRADES = [
   { id:'vents', name:'Deeper Vents', max:3, cost:[50,110,180], d:(l) => `Open the old fire-vents. Warmth reaches ${l ? 'even ' : ''}further (+7 range).` },
@@ -413,7 +452,7 @@ const ACH = [
 Object.assign(PEOPLE, { P9:{ name:'Edda', mono:'E' }, P10:{ name:'Ser Aldric', mono:'A' } });
 /* ═══════════ VISUALS: art fallbacks, ambient motion, video ═══════════ */
 // New scene art falls back to the nearest existing painting until it is uploaded
-const ART_FALLBACK = { C01:'A1',C01b:'A1',C02:'A1',C03:'A1',C04:'A8',C05:'A1',C06:'A5',C08:'A5',C09:'A5',C10:'A4',C11:'A4',C12:'A4',C13:'A4',C14:'A8',C15:'A8',C16:'A6',C17:'A7',C18:'A9',C19:'A9',C20:'A9',C21:'A4',C22:'A4',C23:'A7',C24:'A4',C25:'A3',C26:'A3',C27:'A4',C28:'A8',C29:'A8',C30:'A8',C31:'A7', D01:'A8',D03:'A10',D04:'A10',D05:'A10',D06:'A5',D07:'A5',D08:'C17',D09:'C23',D10:'C22',D11:'C08',D12:'A9',D13:'C23',D14:'A4',D15:'A4',D16:'C25',D17:'A7',D18:'A7',D19:'A11',D20:'A7',D21:'A7',D22:'A11',D23:'A11',D24:'C31',D25:'A11',D26:'A15', E01:'A14',E02:'A16',E03:'A14',E04:'A14',E05:'A14',E06:'A14',E07:'A14',E08:'A14',E09:'A14',E10:'A5',E11:'A5',E12:'A5',E13:'A6',E14:'A16',E15:'A15',E16:'A15',E17:'A17',E18:'A13',E19:'A13',E20:'A13',E21:'A16',E22:'A13',E23:'A13',E24:'A15',E25:'A15',E26:'A15',E27:'A15',E28:'A15',E29:'A14',E30:'A13',E31:'A15',E32:'A15' ,C32:'A5',C33:'C12',C34:'C12',C35:'C16',C36:'C16',C37:'C16',C38:'C18',C39:'C19',C40:'C19',C41:'A4',C42:'A4',D27:'D03',D28:'D03',D29:'D08',D30:'D09',D31:'D12',D32:'A3',D33:'A3',D34:'A11',D35:'A11',E33:'E07',E34:'E18' };
+const ART_FALLBACK = { C01:'A1',C01b:'A1',C02:'A1',C03:'A1',C04:'A8',C05:'A1',C06:'A5',C08:'A5',C09:'A5',C10:'A4',C11:'A4',C12:'A4',C13:'A4',C14:'A8',C15:'A8',C16:'A6',C17:'A7',C18:'A9',C19:'A9',C20:'A9',C21:'A4',C22:'A4',C23:'A7',C24:'A4',C25:'A3',C26:'A3',C27:'A4',C28:'A8',C29:'A8',C30:'A8',C31:'A7', D01:'A8',D03:'A10',D04:'A10',D05:'A10',D06:'A5',D07:'A5',D08:'C17',D09:'C23',D10:'C22',D11:'C08',D12:'A9',D13:'C23',D14:'A4',D15:'A4',D16:'C25',D17:'A7',D18:'A7',D19:'A11',D20:'A7',D21:'A7',D22:'A11',D23:'A11',D24:'C31',D25:'A11',D26:'A15', E01:'A14',E02:'A16',E03:'A14',E04:'A14',E05:'A14',E06:'A14',E07:'A14',E08:'A14',E09:'A14',E10:'A5',E11:'A5',E12:'A5',E13:'A6',E14:'A16',E15:'A15',E16:'A15',E17:'A17',E18:'A13',E19:'A13',E20:'A13',E21:'A16',E22:'A13',E23:'A13',E24:'A15',E25:'A15',E26:'A15',E27:'A15',E28:'A15',E29:'A14',E30:'A13',E31:'A15',E32:'A15' ,C32:'A5',C33:'C12',C34:'C12',C35:'C16',C36:'C16',C37:'C16',C38:'C18',C39:'C19',C40:'C19',C41:'A4',C42:'A4',D27:'D03',D28:'D03',D29:'D08',D30:'D09',D31:'D12',D32:'A3',D33:'A3',D34:'A11',D35:'A11',E33:'E07',E34:'E18',C43:'C03',C44:'C19',C45:'C19',C46:'A4',C47:'C14',C48:'C28',C49:'C12',C50:'C28',C51:'A3',C52:'C15' };
 // Codes that have a looping video clip (art/<code>.mp4)
 const ART_VIDEO = new Set(['C01','C01b','C12','C15']);
 // Ambient motion per painting
@@ -425,7 +464,8 @@ const AMBIENT = {
   C22:'embers', C23:'snow', C24:'steam', C25:'', C26:'ash', C27:'snow', C28:'snow', C29:'glow', C30:'', C31:'snow',
   D01:'snow', D03:'mist', D04:'steam embers', D05:'snow', D06:'embers', D07:'dust', D08:'ash', D09:'snow', D10:'embers', D11:'embers glow', D12:'mist', D13:'snow', D14:'snow', D15:'steam', D16:'mist', D17:'ash', D18:'snow', D19:'dust', D20:'snow', D21:'snow', D22:'snow', D23:'steam glow', D24:'snow', D25:'fire', D26:'dust glow',
   E01:'', E02:'glow dust', E03:'mist', E04:'', E05:'', E06:'fire', E07:'dust', E08:'dust', E09:'dust', E10:'dust', E11:'dust', E12:'dust', E13:'dust', E14:'glow dust', E15:'ash embers', E16:'dust glow', E17:'steam', E18:'', E19:'glow', E20:'fire', E21:'dust', E22:'mist', E23:'snow', E24:'dust glow', E25:'dust glow', E26:'dust', E27:'embers glow', E28:'dust glow', E29:'', E30:'ash embers', E31:'glow', E32:'dust',
-  C32:'glow', C33:'embers', C34:'snow', C35:'glow embers', C36:'embers glow', C37:'mist', C38:'snow', C39:'snow', C40:'fire steam', C41:'snow', C42:'steam', D27:'mist', D28:'embers', D29:'snow', D30:'snow', D31:'snow', D32:'embers', D33:'snow', D34:'dust', D35:'snow', E33:'dust', E34:''
+  C32:'glow', C33:'embers', C34:'snow', C35:'glow embers', C36:'embers glow', C37:'mist', C38:'snow', C39:'snow', C40:'fire steam', C41:'snow', C42:'steam', D27:'mist', D28:'embers', D29:'snow', D30:'snow', D31:'snow', D32:'embers', D33:'snow', D34:'dust', D35:'snow', E33:'dust', E34:'',
+  C43:'steam snow', C44:'steam snow', C45:'mist', C46:'snow', C47:'snow', C48:'glow snow', C49:'embers snow', C50:'glow snow', C51:'embers steam', C52:'steam'
 };
 function artImg(code, cls){
   const fb = ART_FALLBACK[code];
@@ -716,25 +756,29 @@ firstWarmth: { place:'The Spring', title:'Water, Running',
   ] },
 
 afterPup: { place:'The Spring', title:'A Lair, Of Sorts',
-  pages:[
-    { bg:'C04', text:[
+  pages: (s) => [
+    s.flags.pupSpared ? { bg:'C04', text:[
       'The wolf yelps, spins and bolts into the pines with its tail between its legs and its fur smoking. Twice it looks back over its shoulder. You stand very tall in the cave mouth, which is not very tall at all.',
-      'Somewhere in the forest, the whole pack hears it howl. They will remember the smell of you.',
+      'Somewhere in the forest, the whole pack hears it howl. They will remember the smell of you. One of them, at least, will remember that you let it go.',
+    ] } : { bg:'A1', text:[
+      'The wolf does not get up. You eat, because you are a dragon and you are hungry and nobody has ever taught you anything else.',
+      'Somewhere in the forest, the pack hears the silence where its howl should have been. They will remember the smell of you.',
     ] },
     { bg:'C05', text:[
       'You learn three things before the first night is out.',
       'Gold, even a little, stays warm long after you have breathed on it. There are three old coins at the bottom of your spring, and they glow when you sleep on them.',
       'Warmth spreads from wherever you sleep, further the more you hoard. And outside the reach of that warmth, the world is dying of cold.',
-      'You can fly three times before the season turns. Use them well.',
+      'You can fly twice before the season turns. Use the flights well.',
+      'And then, on the third morning, the rock under your spring begins to knock.',
     ] },
   ],
-  choices:[ { t:'Look out over Emberveld', fx:{ ach:'hatch', note:'The map is open' }, go:'map' } ] },
+  choices:[ { t:'Something is coming up out of the rock', fx:{ ach:'hatch' }, go:'warren' } ] },
 
 /* ── The Warren ── */
-warren: { place:'The Warren', title:'A Kneeling Warren',
+warren: { place:'The Spring', title:'A Kneeling Warren',
   pages:[
     { bg:'C06', text:[
-      'They come up out of the rock in a line: forty goblins in mismatched furs, carrying torches, carrying spears, carrying a chair.',
+      'They come up out of a crack beside your spring, in a line: forty goblins in mismatched furs, carrying torches, carrying spears, carrying a chair.',
       'On the chair sits the oldest goblin you have ever seen, which is also the only goblin you have ever seen. He is wearing a crown made of bones and bottle caps, and he is the only one of them not shaking.',
       'The procession stops at a very respectful distance. Then it takes three more steps back, for luck.',
     ] },
@@ -749,11 +793,11 @@ warren: { place:'The Warren', title:'A Kneeling Warren',
     { t:'"What is there to negotiate?"', ask:true, reply:['"Everything," says Old Gnash happily. "Who digs. Who eats. Who gets eaten. We find it best to settle that last one early."','"We have tunnels, we have hands, we have a very small amount of gold. You have fire. Fire is the thing we do not have. So."'] },
     { t:'"Who is the one with the book?"', ask:true, reply:['"That is Snikkit," says Old Gnash. "My nephew. He can count."','"Up to very high numbers," says Snikkit, from behind the chair.','"He is writing down everything you say, so that if you eat us, there will be a record."','"For posterity," says Snikkit.'] },
     { t:'"What happened to the other dragons?"', ask:true, reply:['The goblins go very quiet. Old Gnash looks at his hands.','"The grey people drowned them," he says at last. "In the Lake of Ash, three hundred years ago. My grandmother\'s grandmother saw the steam from the top of the mountain. She said it rose for a week."','"And then it got cold," says Snikkit softly. "And it never stopped."'] },
-    { t:'Take them under your wing', h:'Allies. They will dig for you.', fx:{ flags:{ goblins:'allied' }, hope:4, done:'warren' }, img:'C08',
+    { t:'Take them under your wing', h:'Allies. They will dig for you.', fx:{ flags:{ goblins:'allied' }, hope:4, done:'warren', note:'The map is open' }, img:'C08',
       out:['Old Gnash bows so low his chair tips over. The warren cheers. Someone starts a song with no tune and a great many verses about your teeth.','"Snikkit," says Gnash from the floor, "write down that we are allies." Snikkit writes it down. Then he underlines it twice. Then he draws a small, slightly inaccurate dragon next to it.'] },
-    { t:'Demand tribute', h:'More gold, less love.', fx:{ flags:{ goblins:'vassal' }, gold:20, dread:6, done:'warren' }, img:'C09',
+    { t:'Demand tribute', h:'More gold, less love.', fx:{ flags:{ goblins:'vassal' }, gold:20, dread:6, done:'warren', note:'The map is open' }, img:'C09',
       out:['Old Gnash nods slowly, like a goblin who has paid tribute to worse things than you and outlived all of them.','A sack of rough gold nuggets is placed in the snow. Forty goblins walk backwards into the rock, very carefully, not turning around. By the time you pick it up, the gold is warm.'] },
-    { t:'Lunge at the one with the spectacles', h:'They will never forget it.', fx:{ flags:{ goblins:'terrified' }, gold:30, dread:12, wild:8, done:'warren' }, img:'C09',
+    { t:'Lunge at the one with the spectacles', h:'They will never forget it.', fx:{ flags:{ goblins:'terrified' }, gold:30, dread:12, wild:8, done:'warren', note:'The map is open' }, img:'C09',
       out:['Snikkit faints. Old Gnash does not. He simply holds up a bag of gold, roughly the weight of a spectacled nephew, and keeps holding it until you take it.','"Rounding," he says. The warren will serve you. It will also never, ever turn its back on you.'] },
   ] },
 
@@ -862,13 +906,19 @@ ashby: { place:'Ashby', title:'Riders at the Ford',
     ] },
   ],
   choices:[
-    { t:'Drive them off', h:'A knight of the Quench.', fight:{ enc:'patrol', win:'ashbyWin', lose:'defeat' } },
+    { t:'Drive them off', h:'A saga battle against a knight of the Quench.', fight:{ enc:'patrol', win:'ashbyWin', lose:'defeat' } },
     { t:'Stay in the clouds and watch', img:'C38', h:'They leave. Ashby stays cold.', fx:{ done:'ashby', dread:-2 },
       out:['The riders search the village, take two sacks of grain for their trouble and ride north before dark.','Ashby saw you. Ashby will talk.'] },
   ] },
 ashbyWin: { place:'Ashby', title:'A Knight on the Ice',
-  pages:[
-    { bg:'C19', text:[
+  pages: (s) => [
+    { bg:'C19', text: s.flags.yielded ? [
+      'He stands there a long moment, breathing hard, with his helm under his arm. Then he lets his sword fall onto the ice, and goes down on one knee beside it.',
+      'Behind him the other riders are already a grey smudge on the north road. He does not look round at them.',
+    ] : s.flags.caught ? [
+      'You catch him by the cloak a heartbeat before the black water does, and drag him up onto the ice. He lies there, coughing up river, his lance in two pieces beside him.',
+      'He looks up at you. Under the wet hair is a face younger than you expected, white with fear and trying very hard not to be.',
+    ] : [
       'The others fled. The knight did not, which says something about the knight. Now he lies on the cracked ice with his lance in two pieces.',
       'He pushes up his visor. Under it is a face younger than you expected, white with fear and trying very hard not to be.',
     ] },
@@ -922,8 +972,12 @@ summer: { place:'The Spring', title:'Six Weeks of Summer',
       s.flags.goblins ? 'Snikkit comes up from the warren with news, read from his ledger: "Two villages beyond your warmth. Hollin, far to the north-east. Ashby, at the ford. Riders in grey asking questions at Ashby. And a light in the western woods, where there has been no light for as long as there have been goblins."' : 'The goblins leave a note at your cave, written in charcoal on a door: "VILAGES. HOLIN NORTH-EAST. ASHBY FORD. GRAY RIDERS. ALSO A LITE IN THE WEST WOODS."',
       'Winter is two seasons away. Whatever is outside your warmth when it comes will not see the spring.',
     ] },
+    { bg:'C18', text:[
+      'Then a goblin runner comes up the slope at a sprint, falls over, gets up and falls over again at your feet.',
+      '"Ashby," he gasps. "The grey riders. They have the whole village out on the ice. They are asking about you."',
+    ] },
   ],
-  choices:[ { t:'Fly', go:'map' } ] },
+  choices:[ { t:'Fly to Ashby', go:'ashby' } ] },
 
 ashfall: { place:'The Spring', title:'Ashfall',
   pages: (s) => [
@@ -933,9 +987,10 @@ ashfall: { place:'The Spring', title:'Ashfall',
     ] },
     { bg:'C23', text:[
       s.flags.message || s.flags.spared ? 'And the Quench is coming. Not a patrol this time. Columns of grey, marching south, with water barrels on carts and chains on their shoulders.' : 'And far to the north, the bell of the Grey Hold rings again. Closer, somehow. Columns of grey are on the move.',
+      'They do not stop at the villages. They come straight up the valley, towards the steam of your spring.',
     ] },
   ],
-  choices:[ { t:'Fly', go:'map' } ] },
+  choices:[ { t:'Meet them', go:'raid' } ] },
 
 raid: { place:'Raid', title:'The Quench Comes South',
   pages: (s) => [
@@ -948,16 +1003,19 @@ raid: { place:'Raid', title:'The Quench Comes South',
       'Behind her, the girl with the lantern is not looking at you at all. She is looking at the ground, where the snow has melted, with an expression you cannot read.',
     ] },
   ],
-  choices:[ { t:'Show them fire', fight:{ enc:'raid', win:'raidWin', lose:'raidLost' } } ] },
+  choices:[ { t:'Show them fire', h:'A saga battle', fx:{ done:'raid' }, fight:{ enc:'raid', win:'raidWin', lose:'raidLost' } } ] },
 raidWin: { place:'After the Raid', title:'The Girl With the Lantern',
-  pages:[
-    { bg:'C24', text:[
+  pages: (s) => [
+    { bg:'C24', text: s.flags.plea === 'burned' ? [
+      'The knight runs. The warden does not get up. The novice kneels beside her for a long time, and you let her.',
+      'Then she takes off one glove and touches the ground between her boots. There is grass there. Green grass, under the melted snow, a hand\'s width from her teacher.',
+    ] : [
       'The knight runs. The warden is carried. The novice does not move at all. She has knelt down, and taken off one glove, and is touching the ground between her boots.',
       'There is grass there. Green grass, under the melted snow.',
     ] },
     { bg:'A4', who:'P4', text:[
       '"I have never seen it," she says, to nobody. "In the Book it says grass is a sin of the old world. It does not look like a sin."',
-      'Then, to you: "I am Aurelia Marr. My mother is the High Warden of the Quench. She will send more. She will send everything."',
+      s.flags.plea === 'heard' ? 'Then, to you, very quietly: "Thank you for her." And then: "I am Aurelia Marr. My mother is the High Warden of the Quench. She will send more. She will send everything."' : 'Then, to you, without looking up: "I am Aurelia Marr. My mother is the High Warden of the Quench. She will send more. She will send everything."',
     ] },
   ],
   choices:[
@@ -1004,7 +1062,7 @@ grinderPass: { place:"Grinder's Pass", title:'The Grinder',
   ],
   choices:[
     { t:'"You will turn to stone at dawn."', ask:true, reply:['The Grinder considers this for a long time. You can see the thought moving through his skull like a boulder through mud.','"Dawn," he says eventually, "is far."','He is not wrong. But it is coming.'] },
-    { t:'Fight him', h:'Kill him, or hold him until the sun comes up.', fight:{ enc:'grinder', win:'grinderDead', lose:'grinderLost' } },
+    { t:'Fight him', h:'The last saga battle of the chapter. Kill him, or hold him until the sun comes up.', fight:{ enc:'grinder', win:'grinderDead', lose:'grinderLost' } },
   ] },
 grinderAttack: { bg:'C28', place:'The Spring', title:'Knock, Knock',
   text:[
@@ -1051,6 +1109,145 @@ defeat: { bg:'A3', place:'The Spring', title:'Back to the Spring',
   text:['You make it home on one wing and a great deal of stubbornness, and sleep on your hoard until the bleeding stops.','The hoard is a little smaller when you wake. Some of it went into the snow on the way back.'],
   choices:[ { t:'Rest', fx:(s) => ({ hp: Math.round(s.maxHp * .4) - s.hp, gold: -Math.round(s.gold * .15) }) } ] },
 };
+
+/* ═══════════ SAGA MODE · chapter one ═══════════ */
+Object.assign(SCENES, {
+ashbyDrowned: { bg:'C45', place:'Ashby', title:'Black Water',
+  text:['The river takes him without a sound. For a moment there is a hand on the edge of the ice, and then there is not. His helm turns slowly on the black water, and then it goes too.','Ashby says nothing at all. Nobody comes out to thank you. When you fly home, every shutter in the village is closed.','In the north, they will hear that a knight of the Quench went into the river at Ashby, and that the fire-thing watched him go.'],
+  choices:[ { t:'Fly home', fx:{ done:'ashby', flags:{ drowned:true } } } ] },
+
+/* ── Evenings at the spring ── */
+talk_snikkit1: { bg:'C51', who:'P2', place:'The Spring', title:'The Little Ledger',
+  text:['Snikkit sits on a warm stone at the edge of your hoard with his ledger on his knees. He writes by the light of your breath, when you let him have it.','"Why do I write everything down?" He looks at the page. "Because goblins forget. Not on purpose. We live short and fast and in the dark, and when somebody dies, everything they knew goes into the dirt with them."','"My mother knew forty songs. I remember three." He taps the ledger. "So now I write it down. You, especially. Somebody should remember that there was a dragon."'],
+  choices:[
+    { t:'"Read me something."', ask:true, reply:['He clears his throat. "Day nine. The dragon ate a goat. Edda says it was the mayor\'s goat. The mayor says it was a good goat. The dragon says nothing, but looks pleased."','"It is not poetry," he admits. "Yet."'] },
+    { t:'"Sing me one of the three songs."', ask:true, reply:['He goes very red. Then he sings, badly and very quietly, a song about a mushroom who wanted to see the sun.','It is a sad song. The mushroom gets its wish. Snikkit does not explain the ending, and you do not ask.'] },
+    { t:'"Keep writing."', fx:{ hope:2, flags:{ snikkitBond:true } }, out:['He does. Long after you have fallen asleep, you can hear the small scratch of his quill, keeping you.'], go:'lair' },
+  ] },
+talk_snikkit2: { bg:'C51', who:'P2', place:'The Spring', title:'Two Hundred Lanterns',
+  text:['Snikkit has stopped writing. That is how you know he is frightened.','"The Grinder," he says. "He ate my other uncle. Not Gnash. The other one. He used to come down to the warren in the long nights and just... reach in."','"Trolls hate light. Not only sunlight. Any light. It makes them slow and stupid. Slower and stupider." He looks up. "The warren has two hundred lanterns. If you fight him, we could light the whole pass."'],
+  choices:[
+    { t:'"Light the pass."', h:'The goblins will be there when you fight him.', fx:{ flags:{ lanternPlan:true } }, out:['Snikkit writes it down. Then he underlines it. Then, after a moment, he draws a very small troll, and crosses it out.'], go:'lair' },
+    { t:'"Stay in the warren. Stay safe."', fx:{ hope:2 }, out:['"Safe," says Snikkit, as if trying the word out. He writes it down too. He does not look as if he believes it.'], go:'lair' },
+  ] },
+talk_gnash: { bg:'C51', who:'P1', place:'The Spring', title:'The Mushroom War',
+  text:['Old Gnash arrives on his chair, carried by four goblins who put him down as close to your fire as they dare and then a little further away.','"I have come," he announces, "to tell you about the Mushroom War. Every ally of the warren must hear it. It is the law. I made the law this morning."'],
+  choices:[
+    { t:'"Who won the Mushroom War?"', ask:true, reply:['"We did," says Gnash. "Mostly. The mushrooms did not have any hands, which helped us a great deal."','"Also," he admits, "they did not know there was a war. But that is how you win wars, young dragon. Start them before the other side knows."'] },
+    { t:'"Thank you, Chief."', fx:{ gold:8, hope:2 }, out:['Gnash leaves you a small bag of gold as a "war bond". When you ask what war, he winks, which at his age takes some time.'], go:'lair' },
+  ] },
+talk_edda1: { bg:'C51', who:'P9', place:'The Spring', title:'The Rule',
+  text:['Edda walks up from Kettle with a basket of bread, sits down on a rock by your spring, and takes her boots off to warm her feet in the water, as if she has been doing it all her life.','"The rule about the oldest being eaten first," she says. "My Harl made that up. The first winter it got bad. Somebody had to go out at night to fetch the wood, past the wolves, and he said: the oldest, because the oldest has had the most of everything already."','"He was the oldest, then." She looks at the water. "Then I was."'],
+  choices:[
+    { t:'"Tell me about Harl."', ask:true, reply:['"Big. Loud. Terrible singer. Built the hall hearth with his own hands, so it would be big enough for everyone." She smiles. "It has not been big enough for everyone in years. Now it is."'] },
+    { t:'"Nobody is getting eaten."', fx:{ hope:4, flags:{ eddaBond:true } }, out:['"Hm," says Edda. "That is a better rule." She leaves the bread. She leaves her boots, too, by accident, and has to come back for them in the morning.'], go:'lair' },
+  ] },
+talk_edda2: { bg:'C51', who:'P9', place:'The Spring', title:'If the Troll Comes',
+  text:['Edda does not take her boots off this time.','"Everyone in Kettle knows about the Grinder," she says. "He took my sister\'s boy, nine winters ago. He takes someone most winters. We put out food on the pass, like an offering, and pray he is not hungry for more."','"But this winter we have a dragon." She folds her arms. "And Kettle has eighty people and a great many torches, and we are done being eaten."'],
+  choices:[
+    { t:'"Then come. Bring the torches."', h:'Kettle will join the fight.', fx:{ flags:{ kettleOath:true } }, out:['"Good," says Edda, as if you had agreed to fix a roof. "I will tell the mayor. He will be at the front. I will make sure of it."'], go:'lair' },
+    { t:'"Stay home. Stay warm."', fx:{ hope:3 }, out:['Edda looks at you for a long time. "Fine," she says. "But we will be watching from the hill. And if you lose, I am going to be very disappointed in you."'], go:'lair' },
+  ] },
+talk_mirelle1: { bg:'C51', who:'P3', place:'The Spring', title:'Your Mother',
+  text:['Mirelle comes to the spring on a borrowed mule, wrapped in all four shawls, and sits close to your fire with her hands out.','"You want to know about her," she says, before you can ask. "Everyone does, eventually."','"Her name was Caldra. She was red, like a forge. She was the last of them to be taken, because she was the hardest to catch. She was not afraid of the Quench. She was only afraid of the cold."'],
+  choices:[
+    { t:'"How did they catch her?"', ask:true, reply:['Mirelle is quiet for a while.','"She came back for an egg," she says. "She had hidden it in a hot spring under a mountain, in the south, where nobody would think to look. And she came back to check on it. Just once." She looks at you. "Dragons, in the end, are not so different from mothers."'] },
+    { t:'"Thank you for keeping her light on."', fx:{ hope:3, wild:-4, flags:{ mirelleBond:true } }, out:['"Somebody had to," says Mirelle. She pats your nose, the way you would pat a horse, and you let her.'], go:'lair' },
+  ] },
+talk_mirelle2: { bg:'C51', who:'P3', place:'The Spring', title:'How to Fight a Troll',
+  text:['"Trolls," says Mirelle, "are not clever. But they are patient. They will wait out anything. Except the morning."','"So do not fight him to win. Fight him to keep him busy. Keep him turning, keep him talking, keep him angry. Every minute he spends on you is a minute closer to sunrise."','She taps her nose. "And keep moving east. The sun comes up in the east. Trolls never remember that."'],
+  choices:[ { t:'"Keep him turning. Keep moving east."', h:'The night will go faster in the fight.', fx:{ flags:{ trollTip:true } }, out:['You remember it. You will need to.'], go:'lair' } ] },
+talk_aurelia1: { bg:'C51', who:'P4', place:'The Spring', title:'The High Warden',
+  text:['Aurelia sits at the edge of the warmth with her ledger of grass drawings in her lap. She has drawn forty-one kinds so far. Snikkit says there are not forty-one kinds of grass. She has told him to count again.','"My mother," she says, without being asked. "You want to know if she is cruel. She is not cruel. She is certain. It is worse."','"She has never once in her life been warm on purpose."'],
+  choices:[
+    { t:'"What is in the cellars of the Hold?"', ask:true, fx:{ flags:{ knowsVexar:true } }, reply:['Aurelia closes the ledger.','"A dragon," she says. "Like you, but not. They hatched him in the dark on cold water and chains. He breathes frost. They call him the Answer, as in: the answer to you."','"When I was small I used to sit by the grate and listen to him. I thought he was singing." She looks at her hands. "He was not singing."'] },
+    { t:'"You can stay as long as you like."', fx:{ hope:3, flags:{ aureliaBond:true } }, out:['"I know," says Aurelia. "That is the strange part." She goes back to her drawing. Grass number forty-two.'], go:'lair' },
+  ] },
+talk_aurelia2: { bg:'C51', who:'P4', place:'The Spring', title:'The Lantern',
+  text:['Aurelia has polished her lantern until it shines. It is a Quench lantern, grey iron, made to carry a flame that gives no heat.','"I have been reading," she says. "The Book says the Grinder is a punishment, sent to eat the sinful." She snorts. "He ate a baker last winter. The baker was not sinful. He made very good bread."','"I want to come," she says. "When you fight him. I can hold a light. I have held a light my whole life."'],
+  choices:[
+    { t:'"Bring the lantern."', h:'Aurelia will be there in the fight.', fx:{ flags:{ aureliaLantern:true } }, out:['She nods once, the way her mother must nod, and then spoils it completely by grinning.'], go:'lair' },
+    { t:'"Not this fight."', fx:{ hope:2 }, out:['"Fine," says Aurelia. "Then I will hold it here. For when you come back."'], go:'lair' },
+  ] },
+talk_scorch: { bg:'C52', place:'The Spring', title:'At the Edge of the Warmth',
+  text:['Every night this season there has been a wolf at the edge of your warmth. White, thin, with a scorched patch on its flank that has healed into a pale scar.','It does not come closer. It does not go away. It lies in the snowmelt with its chin on its paws, and watches you, and when you look back, it looks away.'],
+  choices:[
+    { t:'Share your kill with it', h:'A wolf that remembers mercy.', fx:{ flags:{ scorch:true }, wild:2 }, out:['You push half a goat to the edge of the warmth and go back to your hoard. In the morning the goat is gone, and the wolf is still there.','The next night it is a little closer. The night after that, it sleeps with its back against the warm rock of your cave. You name it Scorch, because Snikkit insists on writing something down.'], go:'lair' },
+    { t:'Chase it off', fx:{ dread:2 }, out:['You roar. It runs. It does not come back.','Some nights, very far off in the pines, you hear one wolf howling on its own.'], go:'lair' },
+  ] },
+});
+
+/* who may sit by the fire, and when (season index) */
+const TALKS1 = [
+  { id:'scorch',   name:'A white wolf', t:'At the edge of the warmth', from:1, req:(s) => !!s.flags.pupSpared },
+  { id:'snikkit1', who:'P2', t:'Why do you write everything down?', from:1, req:(s) => s.flags.goblins === 'allied' },
+  { id:'edda1',    who:'P9', t:'The rule about being eaten first', from:1, req:(s) => ['kindled','saved'].includes(s.places.kettle) },
+  { id:'mirelle1', who:'P3', t:'Your mother', from:1, req:(s) => !!s.done.hut },
+  { id:'gnash',    who:'P1', t:'The Mushroom War', from:2, req:(s) => s.flags.goblins === 'allied' },
+  { id:'aurelia1', who:'P4', t:'The High Warden', from:2, req:(s) => s.flags.aurelia === 'held' },
+  { id:'snikkit2', who:'P2', t:'Two hundred lanterns', from:3, req:(s) => s.flags.goblins === 'allied', h:'Before the troll comes' },
+  { id:'edda2',    who:'P9', t:'If the troll comes', from:3, req:(s) => ['kindled','saved'].includes(s.places.kettle), h:'Before the troll comes' },
+  { id:'mirelle2', who:'P3', t:'How to fight a troll', from:3, req:(s) => !!s.done.hut, h:'Before the troll comes' },
+  { id:'aurelia2', who:'P4', t:'The lantern', from:3, req:(s) => s.flags.aurelia === 'held', h:'Before the troll comes' },
+];
+
+/* ── Saga battles: moments inside the fight ── */
+const F0 = (B) => B.foes[0];
+ENCOUNTERS.pup.beats = [
+  { id:'whimper', guard:0, img:'C43', kicker:'Your first fight', title:'It Whimpers',
+    when:(B) => F0(B).hp > 0 && F0(B).hp <= F0(B).max * .5,
+    text:['The wolf yelps and goes down on its belly in the snow, smoking, ears flat against its skull. Up close it is barely bigger than you.','It is not hunting any more. It is shaking.'],
+    choices:[
+      { t:'Let it run', h:'Mercy. Wolves remember.', end:'win', fx:{ flags:{ pupSpared:true }, hope:2, wild:-2 } },
+      { t:'Finish it', h:'Food. The pack will remember too.', end:'win', fx:{ flags:{ pupKilled:true }, hp:8, wild:5 } },
+    ] },
+];
+ENCOUNTERS.patrol.beats = [
+  { id:'helm', img:'C44', who:'P10', kicker:'Ser Aldric', title:'The Helm Comes Off',
+    when:(B) => F0(B).hp > 0 && F0(B).hp <= F0(B).max * .6,
+    text:['Your fire catches his visor and he tears the helm off with a shout, throwing it smoking onto the ice. Under it is a face no older than twenty, blistered on one cheek, terrified and furious at being terrified.','"Ser Aldric of the Quench!" he shouts, mostly to himself. "Fourth company! I do not run!"','Behind him, the rest of the riders are running.'],
+    choices:[
+      { t:'Fight on', h:'He will come again, harder.', log:'He jams the helm back on and comes at you again, roaring.', act:(B) => { F0(B).st.fury = (F0(B).st.fury || 0) + 1; } },
+      { t:'Lower your head and wait', h:'Give him the chance to stop.', end:'win', fx:{ flags:{ yielded:true }, hope:3 } },
+    ] },
+  { id:'ice', guard:0, img:'C45', kicker:'The river', title:'The Ice Gives Way',
+    when:(B) => F0(B).hp > 0 && F0(B).hp <= F0(B).max * .25,
+    text:['Your heat has been in the river all fight. Now the river answers. The ice under Aldric groans, cracks across in a long white line, and drops him into the black water up to his chest.','He grabs at the edge. The edge breaks. His armour is pulling him down.'],
+    choices:[
+      { t:'Catch him', h:'Drag him out.', end:'win', fx:{ flags:{ caught:true }, hope:4 } },
+      { t:'Let the river have him', h:'It would be quick.', end:'win', fx:{ dread:8, wild:4 }, act:(B) => { B.win = 'ashbyDrowned'; } },
+    ] },
+];
+ENCOUNTERS.raid.beats = [
+  { id:'plea', guard:1, img:'C46', who:'P4', kicker:'The novice', title:'Aurelia Steps Between',
+    when:(B) => B.foes[1] && B.foes[1].hp > 0 && B.foes[1].hp <= B.foes[1].max * .4,
+    text:['The warden is down on one knee, her chains gone dull, when the novice with the lantern drops it in the snow and runs. Not away. Between.','She stands in front of the warden with her arms out, shaking so hard you can hear her teeth. "Please," she says. "She taught me my letters."'],
+    choices:[
+      { t:'Hold your fire', h:'The warden lives.', end:'win', fx:{ flags:{ plea:'heard' }, hope:4 } },
+      { t:'Burn through', h:'Finish the warden.', log:'You burn past the girl. She will never forget it.', fx:{ flags:{ plea:'burned' }, dread:8, wild:3 }, act:(B) => { B.foes[1].hp = 0; } },
+    ] },
+];
+ENCOUNTERS.grinder.beats = [
+  { id:'scorch', img:'C47', kicker:'Out of the dark', title:'A Scorched Wolf',
+    when:(B, s) => B.turn >= 2 && !!s.flags.scorch,
+    text:['A white shape comes out of the dark at a dead run: Scorch, the wolf you let go, the wolf you fed. And behind Scorch, the whole pack.','They do not go for you. They go for the Grinder\'s heels.'],
+    choices:[ { t:'Together', log:'The wolves hang off the Grinder\'s heels. He roars and stumbles, flailing at them.', act:(B) => { hit(B, F0(B), 10); F0(B).st.fear = 2; } } ] },
+  { id:'lanterns', img:'C48', kicker:'The warren', title:'Two Hundred Lanterns',
+    when:(B, s) => F0(B).hp > 0 && F0(B).hp <= F0(B).max * .7 && !!s.flags.lanternPlan,
+    text:['On the cliffs above the pass, a light comes on. Then another. Then two hundred, all at once, in a ring: the goblins of the warren, every one of them holding up a lantern, and Snikkit at the front with two.','The Grinder throws an arm over his eyes and screams like a rockslide.'],
+    choices:[ { t:'"Light it all!"', log:'The light hurts him. The night feels shorter.', act:(B) => { B.dawn = Math.max(1, B.dawn - 2); F0(B).st.blind = 2; } } ] },
+  { id:'aurelia', img:'C50', who:'P4', kicker:'A Quench lantern', title:'Aurelia\'s Light',
+    when:(B, s) => B.turn >= 3 && s.flags.aurelia === 'held' && !!s.flags.aureliaLantern,
+    text:['Aurelia climbs onto a boulder right in front of the Grinder, which is the bravest and stupidest thing you have ever seen, and holds her grey lantern up into his face.','"In the name of the Quench," she says, "go away."'],
+    choices:[ { t:'Strike while he is blind', log:'He reels back, blinking, swinging at nothing.', act:(B) => { F0(B).st.blind = 3; hit(B, F0(B), 6); } } ] },
+  { id:'kettle', img:'C49', who:'P9', kicker:'Kettle', title:'Eighty Torches',
+    when:(B, s) => F0(B).hp > 0 && F0(B).hp <= F0(B).max * .4 && !!s.flags.kettleOath && s.places.kettle !== 'lost',
+    text:['Up the pass comes a river of fire: eighty torches, and under them all of Kettle, in their shirtsleeves, with pitchforks and pans. Edda is at the front. The mayor is next to her, very pale, holding the biggest torch.','"We are done being eaten!" Edda shouts.'],
+    choices:[
+      { t:'"Let them help!"', h:'Fire from all sides.', log:'Eighty torches go into the Grinder at once. The smell is indescribable.', fx:{ hope:3 }, act:(B) => { hit(B, F0(B), 16); B.dawn = Math.max(1, B.dawn - 1); } },
+      { t:'"Get back! Stay safe!"', h:'They will cheer you on from the rocks.', log:'They pull back to the rocks and cheer. You fight better for it.', fx:{ hope:5, hp:15 } },
+    ] },
+];
 /* ═══════════ CHAPTER TWO · THE GREY HOLD ═══════════ */
 Object.assign(ENEMIES, {
   hunter: { name:'Frost Huntsman', art:'V6', sil:'knight', hp:26, tags:['human'], moves:['spear','net','spear'], silver:14 },
@@ -1834,7 +2031,7 @@ ch3end: { place:'Ledgerhall', title:'The Gilded Debt',
   choices:[ { t:'End of chapter three', go:'end' } ] },
 });
 /* ═══════════ BATTLE ═══════════ */
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const sleep = (ms) => new Promise(r => setTimeout(r, S.battle && S.battle.auto ? ms / 5 : ms));
 const rnd = () => Math.random();
 
 function pow(){ return STAGE_POW[S.stage] * (1 + S.wild / 200); }
@@ -1847,7 +2044,7 @@ function startBattle(encId, win, lose){
     const e = ENEMIES[k]; const max = Math.round(e.hp * (e.tags.includes('boss') ? 1 : hpScale));
     return { i, key:k, name:e.name, art:e.art, sil:e.sil, hp:max, max, tags:e.tags, moves:e.moves, mi:(i % e.moves.length), intent:null, st:{} };
   });
-  const B = { enc:encId, breakAt:enc.breakAt || 0, redeem:!!enc.redeem, bg:enc.bg, flee:enc.flee, foes, tgt:0, turn:1, win, lose, busy:false, log:'', dawn:enc.dawn || 0,
+  const B = { saga:!!enc.beats, fired:{}, beat:null, enc:encId, breakAt:enc.breakAt || 0, redeem:!!enc.redeem, bg:enc.bg, flee:enc.flee, foes, tgt:0, turn:1, win, lose, busy:false, log:'', dawn:enc.dawn || 0,
     me:{ heat:4, st:{} } };
   if(S.flags.ward) B.me.st.block = 8;
   if(perk('hide')) B.me.st.block = (B.me.st.block || 0) + 8;
@@ -1859,6 +2056,57 @@ function startBattle(encId, win, lose){
   pickIntents(B);
   B.log = foes.length > 1 ? `${foes.length} enemies close in.` : `${foes[0].name} closes in.`;
   if(S.flags.ward) B.log += ' Mirelle\'s ward glows on your chest.';
+  if(encId === 'grinder' && S.flags.trollTip){ B.dawn = Math.max(1, B.dawn - 1); B.log += ' You remember Mirelle: keep him talking, keep him turning, and the night goes faster.'; }
+}
+
+/* ── Saga beats: story moments inside a fight ── */
+function checkBeat(B, resume){
+  const list = (ENCOUNTERS[B.enc] || {}).beats || [];
+  for(const bt of list){
+    if(B.fired[bt.id]) continue;
+    let ok = false; try{ ok = bt.when(B, S); }catch(e){}
+    if(!ok) continue;
+    B.fired[bt.id] = true; B.beat = bt.id; B.beatResume = resume; B.busy = false; B.auto = false;
+    render(); scrollTo(0, 0);
+    return true;
+  }
+  return false;
+}
+function beatDef(B){ return ((ENCOUNTERS[B.enc] || {}).beats || []).find(x => x.id === B.beat); }
+async function beatChoose(i){
+  const B = S.battle; if(!B || !B.beat) return;
+  const bt = beatDef(B), cs = R(bt.choices) || [{ t:'Continue' }], c = cs[i]; if(!c) return;
+  const shown = applyFx(c.fx);
+  B.beat = null; B.busy = true; B.log = R(c.log) || '';
+  if(shown.length) setTimeout(() => toastText(shown.map(x => x.t).join(' · ')), 50);
+  render();
+  if(c.act){ c.act(B); render(); await sleep(500); }
+  if(c.end) return endBattle(B, c.end);
+  if(!alive(B).length) return endBattle(B, 'win');
+  if(S.hp <= 0) return endBattle(B, 'lose');
+  if(B.beatResume === 'enemy') return enemyPhase(B);
+  return finishRound(B);
+}
+function finishRound(B){
+  if(B.dawn && B.dawn <= 0){ S.flags.dawned = true; return endBattle(B, 'win'); }
+  pickIntents(B);
+  if(B.tgt < 0 || B.foes[B.tgt].hp <= 0) B.tgt = B.foes.findIndex(f => f.hp > 0);
+  B.busy = false;
+  render();
+}
+
+/* ── Quick resolution for ordinary fights ── */
+async function autoFight(){
+  const B = S.battle; if(!B || B.saga || B.busy) return;
+  B.auto = true;
+  for(let n = 0; n < 80 && S.battle === B && B.auto; n++){
+    if(B.beat) break;
+    if(B.busy){ await sleep(60); continue; }
+    if(B.me.st.stun){ await playerAct('struggle'); continue; }
+    const ids = actions(B).filter(a => B.me.heat >= a.cost).map(a => a.id);
+    const pick = ids.includes('devour') ? 'devour' : ids.includes('breath') ? 'breath' : ids.includes('tail') ? 'tail' : 'claw';
+    await playerAct(pick);
+  }
 }
 
 function alive(B){ return B.foes.filter(f => f.hp > 0); }
@@ -1905,24 +2153,27 @@ function actions(B){
   return list;
 }
 
+/* a pending story beat keeps its foe on its feet until it has happened */
+function floorHp(B, f){ return (((ENCOUNTERS[B.enc] || {}).beats) || []).some(bt => bt.guard === f.i && !B.fired[bt.id]) ? 1 : 0; }
 function hit(B, f, amount, opts = {}){
   if(f.hp <= 0) return 0;
   let d = Math.max(0, Math.round(amount));
   if(opts.breath && perk('breath')) d += 3;
   if(opts.breath && f.tags.includes('frost')) d = Math.round(d * 1.5);
   if(f.st.block){ const a = Math.min(f.st.block, d); f.st.block -= a; d -= a; if(a) fx('blk', f, `⛨${a}`); }
-  f.hp = Math.max(0, f.hp - d);
+  f.hp = Math.max(floorHp(B, f), f.hp - d);
   if(d) fx('dmg', f, `-${d}`);
   return d;
 }
 
 async function playerAct(id){
-  const B = S.battle; if(!B || B.busy) return;
+  const B = S.battle; if(!B || B.busy || B.beat) return;
   const me = B.me, P = pow();
   if(me.st.stun){ me.st.stun = 0; B.log = 'You tear free of the chains.'; return enemyPhase(B); }
   const act = actions(B).find(a => a.id === id); if(!act) return;
   if(me.heat < act.cost) return;
   let t = B.foes[B.tgt]; if(!t || t.hp <= 0){ B.tgt = B.foes.findIndex(f => f.hp > 0); t = B.foes[B.tgt]; }
+  if(!t) return;
   me.heat -= act.cost;
   const chillPen = me.st.chill ? 2 : 0;
   B.busy = true;
@@ -1968,6 +2219,7 @@ async function playerAct(id){
   if(!alive(B).length) return endBattle(B, 'win');
   if(B.breakAt && B.foes.some(f => f.hp > 0 && f.hp <= f.max * B.breakAt)) return endBattle(B, 'win');
   if(B.tgt >= 0 && B.foes[B.tgt].hp <= 0){ B.tgt = B.foes.findIndex(f => f.hp > 0); }
+  if(checkBeat(B, 'enemy')) return;
   return enemyPhase(B);
 }
 
@@ -1984,7 +2236,7 @@ async function enemyPhase(B){
       let d = foeDmg(f, base);
       if(me.st.block){ const a = Math.min(me.st.block, d); me.st.block -= a; d -= a; }
       S.hp = Math.max(0, S.hp - d);
-      if(me.st.thorns){ f.hp = Math.max(0, f.hp - me.st.thorns); fx('dmg', f, `-${me.st.thorns}`); }
+      if(me.st.thorns){ f.hp = Math.max(floorHp(B, f), f.hp - me.st.thorns); fx('dmg', f, `-${me.st.thorns}`); }
       fx('dmg', 'me', d ? `-${d}` : '⛨'); shake('me'); if(d >= 14) flash();
       return d;
     };
@@ -2008,8 +2260,8 @@ async function enemyPhase(B){
   // end of round
   B.foes.forEach(f => {
     if(f.hp <= 0) return;
-    if(f.st.burn){ f.hp = Math.max(0, f.hp - f.st.burn); fx('dmg', f, `-${f.st.burn}🔥`); f.st.burn = Math.max(0, f.st.burn - 1) || undefined; }
-    if(f.st.poison){ f.hp = Math.max(0, f.hp - f.st.poison); fx('dmg', f, `-${f.st.poison}☠`); f.st.poison = Math.max(0, f.st.poison - 1) || undefined; }
+    if(f.st.burn){ f.hp = Math.max(floorHp(B, f), f.hp - f.st.burn); fx('dmg', f, `-${f.st.burn}🔥`); f.st.burn = Math.max(0, f.st.burn - 1) || undefined; }
+    if(f.st.poison){ f.hp = Math.max(floorHp(B, f), f.hp - f.st.poison); fx('dmg', f, `-${f.st.poison}☠`); f.st.poison = Math.max(0, f.st.poison - 1) || undefined; }
     if(f.st.fear){ f.st.fear--; if(!f.st.fear) delete f.st.fear; }
     if(f.st.stunImmune && !f.st.stun){ f.st.stunImmune--; if(!f.st.stunImmune) delete f.st.stunImmune; }
   });
@@ -2024,10 +2276,8 @@ async function enemyPhase(B){
     B.dawn--;
     if(B.dawn <= 0){ S.flags.dawned = true; B.log = 'The sun comes up over the mountains.'; render(); await sleep(700); return endBattle(B, 'win'); }
   }
-  pickIntents(B);
-  if(B.tgt < 0 || B.foes[B.tgt].hp <= 0) B.tgt = B.foes.findIndex(f => f.hp > 0);
-  B.busy = false;
-  render();
+  if(checkBeat(B, 'round')) return;
+  return finishRound(B);
 }
 
 function endBattle(B, result){
@@ -2147,6 +2397,18 @@ function vOut(){
   </div></div>`;
 }
 
+/* chapter and part cards */
+function showCard(c){ S.card = c; S.screen = 'card'; render(); scrollTo(0, 0); }
+function partCard(i){ const P = PARTS1[i]; return { kicker:'Chapter One · The Thaw', num:P.num, title:P.title, bg:P.bg, sub:SEASONS[i].name, go:P.open }; }
+function vCard(){
+  const c = S.card || {};
+  return `<div class="card fade-in" data-a="card">
+    <div class="card-bg" data-fx="${AMBIENT[c.bg] || ''}">${artImg(c.bg, 'bgimg kb')}</div>
+    <div class="card-in"><div class="kicker">${esc(c.kicker || '')}</div><div class="num">${esc(c.num || '')}</div><h1>${esc(c.title || '')}</h1>${c.sub ? `<div class="sub">${esc(c.sub)}</div>` : ''}</div>
+    <div class="tap">Tap to begin</div>
+  </div>`;
+}
+
 /* map */
 const MAP_SVG = `<svg class="base" viewBox="0 0 300 200" preserveAspectRatio="none"><defs><radialGradient id="mg" cx="50%" cy="60%" r="70%"><stop offset="0" stop-color="#1d2e3a"/><stop offset="1" stop-color="#0b141b"/></radialGradient><symbol id="mp" viewBox="0 0 30 20"><path d="M1 19 L11 3 L16 10 L20 5 L29 19Z" fill="#9fb8c8" fill-opacity=".25" stroke="#cfe3ef" stroke-opacity=".6" stroke-width="1"/><path d="M11 3 L13.5 7 L11 6 L9 8Z" fill="#eef6fb"/></symbol><symbol id="tr" viewBox="0 0 10 14"><path d="M5 1 L9 12 L1 12Z" fill="#1d3a34" stroke="#5f8a80" stroke-opacity=".6" stroke-width=".6"/></symbol></defs>
 <rect width="300" height="200" fill="url(#mg)"/>
@@ -2159,7 +2421,7 @@ const MAP_SVG = `<svg class="base" viewBox="0 0 300 200" preserveAspectRatio="no
 function vMap(){
   const PLs = PL(); const sel = PLs[S.sel] ? S.sel : Object.keys(PLs)[1], P = PLs[sel]; const ch3 = (S.chapter || 1) >= 3;
   const pins = Object.entries(PLs).filter(([id, p]) => !p.ch || p.ch <= (S.chapter || 1)).map(([id, p]) => {
-    const st = placeState(id), ev = eventAt(id);
+    const st = placeState(id), ev = eventAt(id) || (p.kind === 'lair' && talksOpen().length ? { fire:true } : null);
     const cls = [p.kind === 'lair' ? 'lair' : '', ['warm','kindled','saved','free','ally','reclaimed','fallen'].includes(st) ? 'warm' : '', st === 'lost' ? 'lost' : '', st === 'locked' ? 'locked' : '', ev && S.flights > 0 ? 'event' : '', id === sel ? 'sel' : ''].join(' ');
     return `<button class="pin ${cls}" style="left:${p.x}%;top:${p.y}%" data-a="sel" data-v="${id}" aria-label="${esc(p.name)}"><span class="dot">${p.icon}</span><span class="nm">${esc(p.name)}</span>${ev && S.flights > 0 ? '<span class="ex"></span>' : ''}</button>`;
   }).join('');
@@ -2170,7 +2432,8 @@ function vMap(){
   if(sel === 'warren' && S.flags.goblins) extra = `<span class="tag ally">${{ allied:'Allies', vassal:'Vassals', terrified:'Terrified' }[S.flags.goblins]}</span>`;
   let info;
   if(P.kind === 'lair'){
-    info = `<p class="muted small">${ch3 ? 'Your new lair. Rest, build and listen to the gold.' : `Your hoard is your hearth. The more gold you sleep on, the further your warmth reaches. Warmth range is ${glowLevel()} now.`}</p><button class="btn primary" data-a="lair">Enter your lair</button>`;
+    const tk = talksOpen().length;
+    info = `${tk ? `<p class="small" style="color:var(--gold-hi)">✦ ${tk === 1 ? 'Someone is' : tk + ' friends are'} waiting by the fire. Talking costs no flight.</p>` : ''}<p class="muted small">${ch3 ? 'Your new lair. Rest, build and listen to the gold.' : `Your hoard is your hearth. The more gold you sleep on, the further your warmth reaches. Warmth range is ${glowLevel()} now.`}</p><button class="btn primary" data-a="lair">Enter your lair</button>`;
   } else {
     const d = Math.round(dist(P, ch3 ? LAIR3 : LAIR));
     info = `<p class="muted small">${esc(P.blurb || '')}</p>
@@ -2230,6 +2493,7 @@ function vLair(){
     <div class="vis">${plate(ch3 ? 'A16' : 'A3', null, ch3 ? 'The Hollow Crown' : 'Your lair')}
     <div class="hoardbox"><div class="big g"><div class="label">Hoard</div><div class="n">◆ ${S.gold}</div></div>${ch3 ? `<div class="big w"><div class="label">Memories</div><div class="n">✧ ${S.c3.perks.length}</div></div>` : `<div class="big w"><div class="label">Warmth range</div><div class="n">☀ ${glowLevel()}</div></div>`}</div></div><div class="col">
     ${ch3 ? (S.c3.perks.length ? `<div class="stack">${S.c3.perks.map(k => `<div class="ach"><b>${PERKS[k].t}</b><span class="muted small">${PERKS[k].d}</span></div>`).join('')}</div>` : '<p class="muted small" style="margin:0">Reclaim dragon gold from the Ledger\'s vaults and listen to it. Each hoard gives back one ancestral memory.</p>') : '<p class="muted small" style="margin:0">Every 12 gold in your hoard pushes your warmth one step further (up to 16). Upgrades cost gold, but their warmth is permanent.</p>'}
+    ${(S.chapter || 1) === 1 ? talkList() : ''}
     ${UPGRADES.filter(u => !(ch3 && u.id === 'vents')).map(u => {
       const lvl = S.upgrades[u.id], maxed = lvl >= u.max, cost = u.cost[lvl], ok = !maxed && S.gold >= cost && (!u.req || u.req(S));
       return `<div class="upg"><h4>${u.name} ${u.max > 1 ? `<span class="lvl">${lvl}/${u.max}</span>` : ''}</h4><p>${esc(u.d(lvl))}${u.req && !u.req(S) ? `<br><i>${u.reqText}</i>` : ''}</p><button class="buy" data-a="buy" data-v="${u.id}" ${ok ? '' : 'disabled'}>${maxed ? 'Built' : `◆ ${cost}`}</button></div>`;
@@ -2237,6 +2501,14 @@ function vLair(){
     <button class="btn frost" data-a="rest" ${S.flights > 0 && S.hp < S.maxHp ? '' : 'disabled'}>Sleep on your hoard · ${restHeal > 0 ? `+${restHeal} health · ` : ''}1 flight</button>
     <button class="btn" data-a="map">Back to the map</button>
   </div></div>`;
+}
+
+function talksOpen(){ return (S.chapter || 1) === 1 ? TALKS1.filter(t => !S.done['talk_' + t.id] && S.season >= (t.from || 0) && (!t.req || t.req(S))) : []; }
+function talkList(){
+  const av = talksOpen();
+  return `<div class="fireside"><div class="label">Evenings at the spring</div>
+    ${av.length ? av.map(t => `<button class="choice talkbtn" data-a="talk" data-v="${t.id}"><span class="t">${esc(PEOPLE[t.who] ? PEOPLE[t.who].name : t.name)} · ${esc(t.t)}</span><span class="h">${esc(t.h || 'Costs no flight')}</span></button>`).join('') : '<p class="muted small" style="margin:0">Nobody by the fire tonight. Help people, and they will come and sit with you.</p>'}
+  </div>`;
 }
 
 function vBattle(){
@@ -2257,6 +2529,19 @@ function vBattle(){
   }).join('');
   const mchips = Object.entries(me.st).filter(([k, v]) => v).map(([k, v]) => `<span class="chip ${k}">${{ block:'⛨ ', chill:'❄ Chilled ', soak:'💧 Soaked ', stun:'⛓ Chained', evade:'≋ Dodge', thorns:'✶ Thorns ', heatNext:'+heat ' }[k] || k}${k === 'stun' || k === 'evade' ? '' : v}</span>`).join('');
   const acts = actions(B);
+  const bt = B.beat ? beatDef(B) : null;
+  if(bt){
+    const text = (R(bt.text) || []).filter(Boolean), cs = R(bt.choices) || [{ t:'Continue' }];
+    return `<div class="battle beat-on">
+    <div class="vis"><div class="arena" id="arena" data-fx="${AMBIENT[bt.img] || AMBIENT[B.bg] || ''}"><div style="position:absolute;inset:0;background:${BG_FALLBACK[B.bg]}"></div>${artImg(B.bg, 'bgimg')}
+      <div class="beatimg">${artImg(bt.img || B.bg, 'bgimg kb')}</div>${bt.who ? portrait(R(bt.who)) : ''}
+    </div></div><div class="col">
+    <div class="beat-k">${esc(R(bt.kicker) || 'A moment in the fight')}</div>
+    <h2>${tx(R(bt.title))}</h2>
+    <div class="prose">${text.map(p => `<p class="${p.startsWith('"') ? 'say' : ''}">${tx(p)}</p>`).join('')}</div>
+    <div class="choices">${cs.map((c, i) => `<button class="choice ${c.end === 'win' ? '' : 'fight'}" data-a="beat" data-i="${i}"><span class="t">${tx(c.t)}</span>${c.h ? `<span class="h">${tx(c.h)}</span>` : ''}</button>`).join('')}</div>
+  </div></div>`;
+  }
   return `<div class="battle">
     <div class="vis"><div class="arena" id="arena" data-fx="${AMBIENT[B.bg] || ''}"><div style="position:absolute;inset:0;background:${BG_FALLBACK[B.bg]}"></div>${artImg(B.bg, 'bgimg')}
       ${B.dawn ? `<div class="dawn">☀ Dawn in ${B.dawn} turn${B.dawn > 1 ? 's' : ''}</div>` : ''}
@@ -2269,6 +2554,8 @@ function vBattle(){
     ${me.st.stun ? `<button class="btn frost" data-a="act" data-v="struggle" ${B.busy ? 'disabled' : ''}>Struggle against the chains</button>` :
     `<div class="acts">${acts.map(a => `<button class="act ${a.cls || ''}" data-a="act" data-v="${a.id}" ${B.busy || me.heat < a.cost ? 'disabled' : ''}><span class="an">${esc(a.name)}</span><span class="ad">${esc(a.d)}</span>${a.cost ? `<span class="cost">🔥${a.cost}</span>` : ''}</button>`).join('')}</div>`}
     ${B.foes.length > 1 ? '<p class="hint">Tap an enemy to target it.</p>' : ''}
+    ${!B.saga && !B.auto && !me.st.stun ? `<button class="btn ghost small-btn" data-a="auto" ${B.busy ? 'disabled' : ''}>Fight it out quickly</button>` : ''}
+    ${B.saga ? '<p class="hint saga-hint">A saga battle. Something may happen mid-fight.</p>' : ''}
   </div></div>`;
 }
 
@@ -2331,8 +2618,8 @@ function vEnd(){
 /* ── render & effects ── */
 const UI = { feats:false, nameDraft:'', confirmEnd:false };
 function render(){
-  const v = { title:vTitle, create:vCreate, scene:vScene, out:vOut, map:vMap, lair:vLair, battle:vBattle, report:vReport, end:vEnd }[S.screen] || vTitle;
-  const showBar = !['title','create','end'].includes(S.screen);
+  const v = { card:vCard, title:vTitle, create:vCreate, scene:vScene, out:vOut, map:vMap, lair:vLair, battle:vBattle, report:vReport, end:vEnd }[S.screen] || vTitle;
+  const showBar = !['title','create','end','card'].includes(S.screen);
   $app().innerHTML = (showBar ? topbar() : '') + v();
   if(S.screen === 'map') drawFrost();
   startAmbient();
@@ -2394,7 +2681,7 @@ function goMap(){
     if(S.season === 1 && !S.done.bounty && S.c3.bounty >= 10 && S.flights <= 2){ S.done.bounty = true; S.flights = Math.max(0, S.flights - 1); return openScene('bounty'); }
   } else if((S.chapter || 1) >= 2){
     if(S.season === 1 && !S.done.siege && S.flights <= 2){ S.done.siege = true; S.flights = Math.max(0, S.flights - 1); return openScene('siege'); }
-  } else if(S.season === 2 && !S.done.raid && S.flights <= 2){ S.done.raid = true; S.flights = Math.max(0, S.flights - 1); return openScene('raid'); }
+  }
   if(S.flights <= 0) return turnSeason();
   S.screen = 'map'; UI.confirmEnd = false; render();
 }
@@ -2414,9 +2701,13 @@ document.addEventListener('click', (e) => {
   const a = el.dataset.a, v = el.dataset.v;
   if(a !== 'endseason') UI.confirmEnd = false;
   switch(a){
-    case 'ch2': startChapter2(); scrollTo(0, 0); break;
-    case 'ch3': startChapter3(); scrollTo(0, 0); break;
-    case 'new': S = freshState(); UI.nameDraft = ''; S.screen = 'scene'; openScene('egg'); break;
+    case 'ch2': startChapter2(); showCard({ kicker:'Eternal Hoard', num:'Chapter Two', title:'The Grey Hold', bg:'A7', sub:'Emberveld, the following year', go:S.scene }); break;
+    case 'ch3': startChapter3(); showCard({ kicker:'Eternal Hoard', num:'Chapter Three', title:'The Gilded Debt', bg:'A14', sub:'Veyrmark, in the south', go:S.scene }); break;
+    case 'new': S = freshState(); UI.nameDraft = ''; showCard(partCard(0)); break;
+    case 'card': { const g = S.card && S.card.go; S.card = null; if(g === 'create'){ S.screen = 'create'; render(); scrollTo(0, 0); } else openScene(g || 'egg'); break; }
+    case 'beat': beatChoose(+el.dataset.i); break;
+    case 'auto': autoFight(); break;
+    case 'talk': { const t = TALKS1.find(x => x.id === v); if(t){ S.done['talk_' + t.id] = true; openScene('talk_' + t.id); } break; }
     case 'continue': { const l = load(); if(l){ S = l; if(S.screen === 'battle' && !S.battle) S.screen = 'map'; if(S.battle) S.battle.busy = false; render(); } break; }
     case 'title': S.screen = 'title'; render(); break;
     case 'feats': UI.feats = !UI.feats; render(); break;
@@ -2438,7 +2729,7 @@ document.addEventListener('click', (e) => {
     case 'buy': { const u = UPGRADES.find(x => x.id === v), l = S.upgrades[v], c = u.cost[l]; if(l < u.max && S.gold >= c && (!u.req || u.req(S))){ S.gold -= c; S.upgrades[v]++; if(v === 'pool'){ S.maxHp += 15; S.hp += 15; } toastText(`${u.name} built`); render(); } break; }
     case 'rest': if(S.flights > 0){ S.flights--; S.hp = S.upgrades.pool ? S.maxHp : Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .5)); toastText('You sleep on your hoard.'); if(S.flights <= 0) goMap(); else render(); } break;
     case 'endseason': if(!UI.confirmEnd){ UI.confirmEnd = true; render(); } else { UI.confirmEnd = false; S.flights = 0; goMap(); } break;
-    case 'nextseason': S.report = null; openScene(((S.chapter || 1) >= 3 ? SEASON_OPEN_3 : (S.chapter || 1) >= 2 ? SEASON_OPEN_2 : { 1:'summer', 2:'ashfall', 3:'winter' })[S.season] || 'ending'); break;
+    case 'nextseason': S.report = null; if((S.chapter || 1) === 1 && PARTS1[S.season]){ showCard(partCard(S.season)); break; } openScene(((S.chapter || 1) >= 3 ? SEASON_OPEN_3 : (S.chapter || 1) >= 2 ? SEASON_OPEN_2 : { 1:'summer', 2:'ashfall', 3:'winter' })[S.season] || 'ending'); break;
     case 'tgt': if(S.battle && !S.battle.busy){ S.battle.tgt = +el.dataset.i; render(); } break;
     case 'act': if(v === 'struggle') playerAct('struggle'); else playerAct(v); break;
   }

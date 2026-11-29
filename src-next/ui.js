@@ -101,6 +101,18 @@ function vOut(){
   </div></div>`;
 }
 
+/* chapter and part cards */
+function showCard(c){ S.card = c; S.screen = 'card'; render(); scrollTo(0, 0); }
+function partCard(i){ const P = PARTS1[i]; return { kicker:'Chapter One · The Thaw', num:P.num, title:P.title, bg:P.bg, sub:SEASONS[i].name, go:P.open }; }
+function vCard(){
+  const c = S.card || {};
+  return `<div class="card fade-in" data-a="card">
+    <div class="card-bg" data-fx="${AMBIENT[c.bg] || ''}">${artImg(c.bg, 'bgimg kb')}</div>
+    <div class="card-in"><div class="kicker">${esc(c.kicker || '')}</div><div class="num">${esc(c.num || '')}</div><h1>${esc(c.title || '')}</h1>${c.sub ? `<div class="sub">${esc(c.sub)}</div>` : ''}</div>
+    <div class="tap">Tap to begin</div>
+  </div>`;
+}
+
 /* map */
 const MAP_SVG = `<svg class="base" viewBox="0 0 300 200" preserveAspectRatio="none"><defs><radialGradient id="mg" cx="50%" cy="60%" r="70%"><stop offset="0" stop-color="#1d2e3a"/><stop offset="1" stop-color="#0b141b"/></radialGradient><symbol id="mp" viewBox="0 0 30 20"><path d="M1 19 L11 3 L16 10 L20 5 L29 19Z" fill="#9fb8c8" fill-opacity=".25" stroke="#cfe3ef" stroke-opacity=".6" stroke-width="1"/><path d="M11 3 L13.5 7 L11 6 L9 8Z" fill="#eef6fb"/></symbol><symbol id="tr" viewBox="0 0 10 14"><path d="M5 1 L9 12 L1 12Z" fill="#1d3a34" stroke="#5f8a80" stroke-opacity=".6" stroke-width=".6"/></symbol></defs>
 <rect width="300" height="200" fill="url(#mg)"/>
@@ -113,7 +125,7 @@ const MAP_SVG = `<svg class="base" viewBox="0 0 300 200" preserveAspectRatio="no
 function vMap(){
   const PLs = PL(); const sel = PLs[S.sel] ? S.sel : Object.keys(PLs)[1], P = PLs[sel]; const ch3 = (S.chapter || 1) >= 3;
   const pins = Object.entries(PLs).filter(([id, p]) => !p.ch || p.ch <= (S.chapter || 1)).map(([id, p]) => {
-    const st = placeState(id), ev = eventAt(id);
+    const st = placeState(id), ev = eventAt(id) || (p.kind === 'lair' && talksOpen().length ? { fire:true } : null);
     const cls = [p.kind === 'lair' ? 'lair' : '', ['warm','kindled','saved','free','ally','reclaimed','fallen'].includes(st) ? 'warm' : '', st === 'lost' ? 'lost' : '', st === 'locked' ? 'locked' : '', ev && S.flights > 0 ? 'event' : '', id === sel ? 'sel' : ''].join(' ');
     return `<button class="pin ${cls}" style="left:${p.x}%;top:${p.y}%" data-a="sel" data-v="${id}" aria-label="${esc(p.name)}"><span class="dot">${p.icon}</span><span class="nm">${esc(p.name)}</span>${ev && S.flights > 0 ? '<span class="ex"></span>' : ''}</button>`;
   }).join('');
@@ -124,7 +136,8 @@ function vMap(){
   if(sel === 'warren' && S.flags.goblins) extra = `<span class="tag ally">${{ allied:'Allies', vassal:'Vassals', terrified:'Terrified' }[S.flags.goblins]}</span>`;
   let info;
   if(P.kind === 'lair'){
-    info = `<p class="muted small">${ch3 ? 'Your new lair. Rest, build and listen to the gold.' : `Your hoard is your hearth. The more gold you sleep on, the further your warmth reaches. Warmth range is ${glowLevel()} now.`}</p><button class="btn primary" data-a="lair">Enter your lair</button>`;
+    const tk = talksOpen().length;
+    info = `${tk ? `<p class="small" style="color:var(--gold-hi)">✦ ${tk === 1 ? 'Someone is' : tk + ' friends are'} waiting by the fire. Talking costs no flight.</p>` : ''}<p class="muted small">${ch3 ? 'Your new lair. Rest, build and listen to the gold.' : `Your hoard is your hearth. The more gold you sleep on, the further your warmth reaches. Warmth range is ${glowLevel()} now.`}</p><button class="btn primary" data-a="lair">Enter your lair</button>`;
   } else {
     const d = Math.round(dist(P, ch3 ? LAIR3 : LAIR));
     info = `<p class="muted small">${esc(P.blurb || '')}</p>
@@ -184,6 +197,7 @@ function vLair(){
     <div class="vis">${plate(ch3 ? 'A16' : 'A3', null, ch3 ? 'The Hollow Crown' : 'Your lair')}
     <div class="hoardbox"><div class="big g"><div class="label">Hoard</div><div class="n">◆ ${S.gold}</div></div>${ch3 ? `<div class="big w"><div class="label">Memories</div><div class="n">✧ ${S.c3.perks.length}</div></div>` : `<div class="big w"><div class="label">Warmth range</div><div class="n">☀ ${glowLevel()}</div></div>`}</div></div><div class="col">
     ${ch3 ? (S.c3.perks.length ? `<div class="stack">${S.c3.perks.map(k => `<div class="ach"><b>${PERKS[k].t}</b><span class="muted small">${PERKS[k].d}</span></div>`).join('')}</div>` : '<p class="muted small" style="margin:0">Reclaim dragon gold from the Ledger\'s vaults and listen to it. Each hoard gives back one ancestral memory.</p>') : '<p class="muted small" style="margin:0">Every 12 gold in your hoard pushes your warmth one step further (up to 16). Upgrades cost gold, but their warmth is permanent.</p>'}
+    ${(S.chapter || 1) === 1 ? talkList() : ''}
     ${UPGRADES.filter(u => !(ch3 && u.id === 'vents')).map(u => {
       const lvl = S.upgrades[u.id], maxed = lvl >= u.max, cost = u.cost[lvl], ok = !maxed && S.gold >= cost && (!u.req || u.req(S));
       return `<div class="upg"><h4>${u.name} ${u.max > 1 ? `<span class="lvl">${lvl}/${u.max}</span>` : ''}</h4><p>${esc(u.d(lvl))}${u.req && !u.req(S) ? `<br><i>${u.reqText}</i>` : ''}</p><button class="buy" data-a="buy" data-v="${u.id}" ${ok ? '' : 'disabled'}>${maxed ? 'Built' : `◆ ${cost}`}</button></div>`;
@@ -191,6 +205,14 @@ function vLair(){
     <button class="btn frost" data-a="rest" ${S.flights > 0 && S.hp < S.maxHp ? '' : 'disabled'}>Sleep on your hoard · ${restHeal > 0 ? `+${restHeal} health · ` : ''}1 flight</button>
     <button class="btn" data-a="map">Back to the map</button>
   </div></div>`;
+}
+
+function talksOpen(){ return (S.chapter || 1) === 1 ? TALKS1.filter(t => !S.done['talk_' + t.id] && S.season >= (t.from || 0) && (!t.req || t.req(S))) : []; }
+function talkList(){
+  const av = talksOpen();
+  return `<div class="fireside"><div class="label">Evenings at the spring</div>
+    ${av.length ? av.map(t => `<button class="choice talkbtn" data-a="talk" data-v="${t.id}"><span class="t">${esc(PEOPLE[t.who] ? PEOPLE[t.who].name : t.name)} · ${esc(t.t)}</span><span class="h">${esc(t.h || 'Costs no flight')}</span></button>`).join('') : '<p class="muted small" style="margin:0">Nobody by the fire tonight. Help people, and they will come and sit with you.</p>'}
+  </div>`;
 }
 
 function vBattle(){
@@ -211,6 +233,19 @@ function vBattle(){
   }).join('');
   const mchips = Object.entries(me.st).filter(([k, v]) => v).map(([k, v]) => `<span class="chip ${k}">${{ block:'⛨ ', chill:'❄ Chilled ', soak:'💧 Soaked ', stun:'⛓ Chained', evade:'≋ Dodge', thorns:'✶ Thorns ', heatNext:'+heat ' }[k] || k}${k === 'stun' || k === 'evade' ? '' : v}</span>`).join('');
   const acts = actions(B);
+  const bt = B.beat ? beatDef(B) : null;
+  if(bt){
+    const text = (R(bt.text) || []).filter(Boolean), cs = R(bt.choices) || [{ t:'Continue' }];
+    return `<div class="battle beat-on">
+    <div class="vis"><div class="arena" id="arena" data-fx="${AMBIENT[bt.img] || AMBIENT[B.bg] || ''}"><div style="position:absolute;inset:0;background:${BG_FALLBACK[B.bg]}"></div>${artImg(B.bg, 'bgimg')}
+      <div class="beatimg">${artImg(bt.img || B.bg, 'bgimg kb')}</div>${bt.who ? portrait(R(bt.who)) : ''}
+    </div></div><div class="col">
+    <div class="beat-k">${esc(R(bt.kicker) || 'A moment in the fight')}</div>
+    <h2>${tx(R(bt.title))}</h2>
+    <div class="prose">${text.map(p => `<p class="${p.startsWith('"') ? 'say' : ''}">${tx(p)}</p>`).join('')}</div>
+    <div class="choices">${cs.map((c, i) => `<button class="choice ${c.end === 'win' ? '' : 'fight'}" data-a="beat" data-i="${i}"><span class="t">${tx(c.t)}</span>${c.h ? `<span class="h">${tx(c.h)}</span>` : ''}</button>`).join('')}</div>
+  </div></div>`;
+  }
   return `<div class="battle">
     <div class="vis"><div class="arena" id="arena" data-fx="${AMBIENT[B.bg] || ''}"><div style="position:absolute;inset:0;background:${BG_FALLBACK[B.bg]}"></div>${artImg(B.bg, 'bgimg')}
       ${B.dawn ? `<div class="dawn">☀ Dawn in ${B.dawn} turn${B.dawn > 1 ? 's' : ''}</div>` : ''}
@@ -223,6 +258,8 @@ function vBattle(){
     ${me.st.stun ? `<button class="btn frost" data-a="act" data-v="struggle" ${B.busy ? 'disabled' : ''}>Struggle against the chains</button>` :
     `<div class="acts">${acts.map(a => `<button class="act ${a.cls || ''}" data-a="act" data-v="${a.id}" ${B.busy || me.heat < a.cost ? 'disabled' : ''}><span class="an">${esc(a.name)}</span><span class="ad">${esc(a.d)}</span>${a.cost ? `<span class="cost">🔥${a.cost}</span>` : ''}</button>`).join('')}</div>`}
     ${B.foes.length > 1 ? '<p class="hint">Tap an enemy to target it.</p>' : ''}
+    ${!B.saga && !B.auto && !me.st.stun ? `<button class="btn ghost small-btn" data-a="auto" ${B.busy ? 'disabled' : ''}>Fight it out quickly</button>` : ''}
+    ${B.saga ? '<p class="hint saga-hint">A saga battle. Something may happen mid-fight.</p>' : ''}
   </div></div>`;
 }
 
@@ -285,8 +322,8 @@ function vEnd(){
 /* ── render & effects ── */
 const UI = { feats:false, nameDraft:'', confirmEnd:false };
 function render(){
-  const v = { title:vTitle, create:vCreate, scene:vScene, out:vOut, map:vMap, lair:vLair, battle:vBattle, report:vReport, end:vEnd }[S.screen] || vTitle;
-  const showBar = !['title','create','end'].includes(S.screen);
+  const v = { card:vCard, title:vTitle, create:vCreate, scene:vScene, out:vOut, map:vMap, lair:vLair, battle:vBattle, report:vReport, end:vEnd }[S.screen] || vTitle;
+  const showBar = !['title','create','end','card'].includes(S.screen);
   $app().innerHTML = (showBar ? topbar() : '') + v();
   if(S.screen === 'map') drawFrost();
   startAmbient();
@@ -348,7 +385,7 @@ function goMap(){
     if(S.season === 1 && !S.done.bounty && S.c3.bounty >= 10 && S.flights <= 2){ S.done.bounty = true; S.flights = Math.max(0, S.flights - 1); return openScene('bounty'); }
   } else if((S.chapter || 1) >= 2){
     if(S.season === 1 && !S.done.siege && S.flights <= 2){ S.done.siege = true; S.flights = Math.max(0, S.flights - 1); return openScene('siege'); }
-  } else if(S.season === 2 && !S.done.raid && S.flights <= 2){ S.done.raid = true; S.flights = Math.max(0, S.flights - 1); return openScene('raid'); }
+  }
   if(S.flights <= 0) return turnSeason();
   S.screen = 'map'; UI.confirmEnd = false; render();
 }
@@ -368,9 +405,13 @@ document.addEventListener('click', (e) => {
   const a = el.dataset.a, v = el.dataset.v;
   if(a !== 'endseason') UI.confirmEnd = false;
   switch(a){
-    case 'ch2': startChapter2(); scrollTo(0, 0); break;
-    case 'ch3': startChapter3(); scrollTo(0, 0); break;
-    case 'new': S = freshState(); UI.nameDraft = ''; S.screen = 'scene'; openScene('egg'); break;
+    case 'ch2': startChapter2(); showCard({ kicker:'Eternal Hoard', num:'Chapter Two', title:'The Grey Hold', bg:'A7', sub:'Emberveld, the following year', go:S.scene }); break;
+    case 'ch3': startChapter3(); showCard({ kicker:'Eternal Hoard', num:'Chapter Three', title:'The Gilded Debt', bg:'A14', sub:'Veyrmark, in the south', go:S.scene }); break;
+    case 'new': S = freshState(); UI.nameDraft = ''; showCard(partCard(0)); break;
+    case 'card': { const g = S.card && S.card.go; S.card = null; if(g === 'create'){ S.screen = 'create'; render(); scrollTo(0, 0); } else openScene(g || 'egg'); break; }
+    case 'beat': beatChoose(+el.dataset.i); break;
+    case 'auto': autoFight(); break;
+    case 'talk': { const t = TALKS1.find(x => x.id === v); if(t){ S.done['talk_' + t.id] = true; openScene('talk_' + t.id); } break; }
     case 'continue': { const l = load(); if(l){ S = l; if(S.screen === 'battle' && !S.battle) S.screen = 'map'; if(S.battle) S.battle.busy = false; render(); } break; }
     case 'title': S.screen = 'title'; render(); break;
     case 'feats': UI.feats = !UI.feats; render(); break;
@@ -392,7 +433,7 @@ document.addEventListener('click', (e) => {
     case 'buy': { const u = UPGRADES.find(x => x.id === v), l = S.upgrades[v], c = u.cost[l]; if(l < u.max && S.gold >= c && (!u.req || u.req(S))){ S.gold -= c; S.upgrades[v]++; if(v === 'pool'){ S.maxHp += 15; S.hp += 15; } toastText(`${u.name} built`); render(); } break; }
     case 'rest': if(S.flights > 0){ S.flights--; S.hp = S.upgrades.pool ? S.maxHp : Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .5)); toastText('You sleep on your hoard.'); if(S.flights <= 0) goMap(); else render(); } break;
     case 'endseason': if(!UI.confirmEnd){ UI.confirmEnd = true; render(); } else { UI.confirmEnd = false; S.flights = 0; goMap(); } break;
-    case 'nextseason': S.report = null; openScene(((S.chapter || 1) >= 3 ? SEASON_OPEN_3 : (S.chapter || 1) >= 2 ? SEASON_OPEN_2 : { 1:'summer', 2:'ashfall', 3:'winter' })[S.season] || 'ending'); break;
+    case 'nextseason': S.report = null; if((S.chapter || 1) === 1 && PARTS1[S.season]){ showCard(partCard(S.season)); break; } openScene(((S.chapter || 1) >= 3 ? SEASON_OPEN_3 : (S.chapter || 1) >= 2 ? SEASON_OPEN_2 : { 1:'summer', 2:'ashfall', 3:'winter' })[S.season] || 'ending'); break;
     case 'tgt': if(S.battle && !S.battle.busy){ S.battle.tgt = +el.dataset.i; render(); } break;
     case 'act': if(v === 'struggle') playerAct('struggle'); else playerAct(v); break;
   }

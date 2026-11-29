@@ -1,5 +1,5 @@
 /* ═══════════ BATTLE ═══════════ */
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const sleep = (ms) => new Promise(r => setTimeout(r, S.battle && S.battle.auto ? ms / 5 : ms));
 const rnd = () => Math.random();
 
 function pow(){ return STAGE_POW[S.stage] * (1 + S.wild / 200); }
@@ -12,7 +12,7 @@ function startBattle(encId, win, lose){
     const e = ENEMIES[k]; const max = Math.round(e.hp * (e.tags.includes('boss') ? 1 : hpScale));
     return { i, key:k, name:e.name, art:e.art, sil:e.sil, hp:max, max, tags:e.tags, moves:e.moves, mi:(i % e.moves.length), intent:null, st:{} };
   });
-  const B = { enc:encId, breakAt:enc.breakAt || 0, redeem:!!enc.redeem, bg:enc.bg, flee:enc.flee, foes, tgt:0, turn:1, win, lose, busy:false, log:'', dawn:enc.dawn || 0,
+  const B = { saga:!!enc.beats, fired:{}, beat:null, enc:encId, breakAt:enc.breakAt || 0, redeem:!!enc.redeem, bg:enc.bg, flee:enc.flee, foes, tgt:0, turn:1, win, lose, busy:false, log:'', dawn:enc.dawn || 0,
     me:{ heat:4, st:{} } };
   if(S.flags.ward) B.me.st.block = 8;
   if(perk('hide')) B.me.st.block = (B.me.st.block || 0) + 8;
@@ -24,6 +24,57 @@ function startBattle(encId, win, lose){
   pickIntents(B);
   B.log = foes.length > 1 ? `${foes.length} enemies close in.` : `${foes[0].name} closes in.`;
   if(S.flags.ward) B.log += ' Mirelle\'s ward glows on your chest.';
+  if(encId === 'grinder' && S.flags.trollTip){ B.dawn = Math.max(1, B.dawn - 1); B.log += ' You remember Mirelle: keep him talking, keep him turning, and the night goes faster.'; }
+}
+
+/* ── Saga beats: story moments inside a fight ── */
+function checkBeat(B, resume){
+  const list = (ENCOUNTERS[B.enc] || {}).beats || [];
+  for(const bt of list){
+    if(B.fired[bt.id]) continue;
+    let ok = false; try{ ok = bt.when(B, S); }catch(e){}
+    if(!ok) continue;
+    B.fired[bt.id] = true; B.beat = bt.id; B.beatResume = resume; B.busy = false; B.auto = false;
+    render(); scrollTo(0, 0);
+    return true;
+  }
+  return false;
+}
+function beatDef(B){ return ((ENCOUNTERS[B.enc] || {}).beats || []).find(x => x.id === B.beat); }
+async function beatChoose(i){
+  const B = S.battle; if(!B || !B.beat) return;
+  const bt = beatDef(B), cs = R(bt.choices) || [{ t:'Continue' }], c = cs[i]; if(!c) return;
+  const shown = applyFx(c.fx);
+  B.beat = null; B.busy = true; B.log = R(c.log) || '';
+  if(shown.length) setTimeout(() => toastText(shown.map(x => x.t).join(' · ')), 50);
+  render();
+  if(c.act){ c.act(B); render(); await sleep(500); }
+  if(c.end) return endBattle(B, c.end);
+  if(!alive(B).length) return endBattle(B, 'win');
+  if(S.hp <= 0) return endBattle(B, 'lose');
+  if(B.beatResume === 'enemy') return enemyPhase(B);
+  return finishRound(B);
+}
+function finishRound(B){
+  if(B.dawn && B.dawn <= 0){ S.flags.dawned = true; return endBattle(B, 'win'); }
+  pickIntents(B);
+  if(B.tgt < 0 || B.foes[B.tgt].hp <= 0) B.tgt = B.foes.findIndex(f => f.hp > 0);
+  B.busy = false;
+  render();
+}
+
+/* ── Quick resolution for ordinary fights ── */
+async function autoFight(){
+  const B = S.battle; if(!B || B.saga || B.busy) return;
+  B.auto = true;
+  for(let n = 0; n < 80 && S.battle === B && B.auto; n++){
+    if(B.beat) break;
+    if(B.busy){ await sleep(60); continue; }
+    if(B.me.st.stun){ await playerAct('struggle'); continue; }
+    const ids = actions(B).filter(a => B.me.heat >= a.cost).map(a => a.id);
+    const pick = ids.includes('devour') ? 'devour' : ids.includes('breath') ? 'breath' : ids.includes('tail') ? 'tail' : 'claw';
+    await playerAct(pick);
+  }
 }
 
 function alive(B){ return B.foes.filter(f => f.hp > 0); }
@@ -70,24 +121,27 @@ function actions(B){
   return list;
 }
 
+/* a pending story beat keeps its foe on its feet until it has happened */
+function floorHp(B, f){ return (((ENCOUNTERS[B.enc] || {}).beats) || []).some(bt => bt.guard === f.i && !B.fired[bt.id]) ? 1 : 0; }
 function hit(B, f, amount, opts = {}){
   if(f.hp <= 0) return 0;
   let d = Math.max(0, Math.round(amount));
   if(opts.breath && perk('breath')) d += 3;
   if(opts.breath && f.tags.includes('frost')) d = Math.round(d * 1.5);
   if(f.st.block){ const a = Math.min(f.st.block, d); f.st.block -= a; d -= a; if(a) fx('blk', f, `⛨${a}`); }
-  f.hp = Math.max(0, f.hp - d);
+  f.hp = Math.max(floorHp(B, f), f.hp - d);
   if(d) fx('dmg', f, `-${d}`);
   return d;
 }
 
 async function playerAct(id){
-  const B = S.battle; if(!B || B.busy) return;
+  const B = S.battle; if(!B || B.busy || B.beat) return;
   const me = B.me, P = pow();
   if(me.st.stun){ me.st.stun = 0; B.log = 'You tear free of the chains.'; return enemyPhase(B); }
   const act = actions(B).find(a => a.id === id); if(!act) return;
   if(me.heat < act.cost) return;
   let t = B.foes[B.tgt]; if(!t || t.hp <= 0){ B.tgt = B.foes.findIndex(f => f.hp > 0); t = B.foes[B.tgt]; }
+  if(!t) return;
   me.heat -= act.cost;
   const chillPen = me.st.chill ? 2 : 0;
   B.busy = true;
@@ -133,6 +187,7 @@ async function playerAct(id){
   if(!alive(B).length) return endBattle(B, 'win');
   if(B.breakAt && B.foes.some(f => f.hp > 0 && f.hp <= f.max * B.breakAt)) return endBattle(B, 'win');
   if(B.tgt >= 0 && B.foes[B.tgt].hp <= 0){ B.tgt = B.foes.findIndex(f => f.hp > 0); }
+  if(checkBeat(B, 'enemy')) return;
   return enemyPhase(B);
 }
 
@@ -149,7 +204,7 @@ async function enemyPhase(B){
       let d = foeDmg(f, base);
       if(me.st.block){ const a = Math.min(me.st.block, d); me.st.block -= a; d -= a; }
       S.hp = Math.max(0, S.hp - d);
-      if(me.st.thorns){ f.hp = Math.max(0, f.hp - me.st.thorns); fx('dmg', f, `-${me.st.thorns}`); }
+      if(me.st.thorns){ f.hp = Math.max(floorHp(B, f), f.hp - me.st.thorns); fx('dmg', f, `-${me.st.thorns}`); }
       fx('dmg', 'me', d ? `-${d}` : '⛨'); shake('me'); if(d >= 14) flash();
       return d;
     };
@@ -173,8 +228,8 @@ async function enemyPhase(B){
   // end of round
   B.foes.forEach(f => {
     if(f.hp <= 0) return;
-    if(f.st.burn){ f.hp = Math.max(0, f.hp - f.st.burn); fx('dmg', f, `-${f.st.burn}🔥`); f.st.burn = Math.max(0, f.st.burn - 1) || undefined; }
-    if(f.st.poison){ f.hp = Math.max(0, f.hp - f.st.poison); fx('dmg', f, `-${f.st.poison}☠`); f.st.poison = Math.max(0, f.st.poison - 1) || undefined; }
+    if(f.st.burn){ f.hp = Math.max(floorHp(B, f), f.hp - f.st.burn); fx('dmg', f, `-${f.st.burn}🔥`); f.st.burn = Math.max(0, f.st.burn - 1) || undefined; }
+    if(f.st.poison){ f.hp = Math.max(floorHp(B, f), f.hp - f.st.poison); fx('dmg', f, `-${f.st.poison}☠`); f.st.poison = Math.max(0, f.st.poison - 1) || undefined; }
     if(f.st.fear){ f.st.fear--; if(!f.st.fear) delete f.st.fear; }
     if(f.st.stunImmune && !f.st.stun){ f.st.stunImmune--; if(!f.st.stunImmune) delete f.st.stunImmune; }
   });
@@ -189,10 +244,8 @@ async function enemyPhase(B){
     B.dawn--;
     if(B.dawn <= 0){ S.flags.dawned = true; B.log = 'The sun comes up over the mountains.'; render(); await sleep(700); return endBattle(B, 'win'); }
   }
-  pickIntents(B);
-  if(B.tgt < 0 || B.foes[B.tgt].hp <= 0) B.tgt = B.foes.findIndex(f => f.hp > 0);
-  B.busy = false;
-  render();
+  if(checkBeat(B, 'round')) return;
+  return finishRound(B);
 }
 
 function endBattle(B, result){
