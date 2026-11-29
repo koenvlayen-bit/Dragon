@@ -1418,16 +1418,16 @@ ch2end: { place:'The Grey Hold', title:'The Bell Falls Silent',
 const SEASONS3 = [ { id:'harvest', name:'Harvest', flights:3 }, { id:'rains', name:'The Rains', flights:3 }, { id:'frost', name:'First Frost', flights:3 } ];
 function SEAS(s = S){ return (s.chapter || 1) >= 3 ? SEASONS3 : SEASONS; }
 function PL(s = S){ return (s.chapter || 1) >= 3 ? PLACES3 : PLACES; }
-const LAIR3 = { x:22, y:78 };
+const LAIR3 = { x:23, y:79 };
 const PLACES3 = {
-  crown:      { name:'The Hollow Crown', x:22, y:78, icon:'♨', kind:'lair', blurb:'An ancient dragon tomb inside a hollow hill. The bones are old. The hoard around them is older.' },
-  greywater:  { name:'Greywater',  x:45, y:68, icon:'⌂', kind:'town',  blurb:'A river village drowning in debt. Every roof has a Ledger mark painted on the door.' },
-  road:       { name:'The Gold Road', x:44, y:44, icon:'⇄', kind:'site', blurb:'Treasure wagons roll from the mint to the capital every week, guarded by coin-knights.' },
-  tarrow:     { name:'Tarrow Mint', x:18, y:38, icon:'◎', kind:'vault', blurb:'Chimneys, furnaces, and a vault where dragon gold is melted into crowns.' },
-  shaft:      { name:'The Deep Shaft', x:20, y:14, icon:'◒', kind:'site', blurb:'Goblin mines in the north-western hills, dug under contract to the Ledger.' },
-  assay:      { name:'The Old Assay', x:7,  y:57, icon:'✧', kind:'site', blurb:'A ruined tower on the moor where the Ledger once tested gold. Someone still lives there.' },
-  ledgerhall: { name:'Ledgerhall', x:64, y:44, icon:'♜', kind:'city',  blurb:'The capital, and under its golden dome, the Ledger. Every debt in the realm is written here.' },
-  saltbridge: { name:'Saltbridge', x:82, y:80, icon:'◎', kind:'vault', blurb:'The harbour. Its customs house keeps a vault for everything that comes in by sea.' },
+  crown:      { name:'The Hollow Crown', x:23, y:79, icon:'♨', kind:'lair', blurb:'An ancient dragon tomb inside a hollow hill. The bones are old. The hoard around them is older.' },
+  greywater:  { name:'Greywater',  x:55, y:65, icon:'⌂', kind:'town',  blurb:'A river village drowning in debt. Every roof has a Ledger mark painted on the door.' },
+  road:       { name:'The Gold Road', x:58, y:36, icon:'⇄', kind:'site', blurb:'Treasure wagons roll from the mint to the capital every week, guarded by coin-knights.' },
+  tarrow:     { name:'Tarrow Mint', x:37, y:24, icon:'◎', kind:'vault', blurb:'Chimneys, furnaces, and a vault where dragon gold is melted into crowns.' },
+  shaft:      { name:'The Deep Shaft', x:21, y:13, icon:'◒', kind:'site', blurb:'Goblin mines in the north-western hills, dug under contract to the Ledger.' },
+  assay:      { name:'The Old Assay', x:9,  y:38, icon:'✧', kind:'site', blurb:'A ruined tower on the moor where the Ledger once tested gold. Someone still lives there.' },
+  ledgerhall: { name:'Ledgerhall', x:85, y:31, icon:'♜', kind:'city',  blurb:'The capital, and under its golden dome, the Ledger. Every debt in the realm is written here.' },
+  saltbridge: { name:'Saltbridge', x:83, y:73, icon:'◎', kind:'vault', blurb:'The harbour. Its customs house keeps a vault for everything that comes in by sea.' },
 };
 Object.assign(ENEMIES, {
   coinknight: { name:'Coin-Knight',    art:'V7', sil:'knight', hp:36, tags:['human'], moves:['mace','tithe','shield','mace'], silver:30 },
