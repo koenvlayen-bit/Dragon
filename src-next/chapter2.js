@@ -82,7 +82,7 @@ ch2open: { place:"Grinder's Pass", title:'The Answer',
   choices:[
     { t:'"Do you want to?"', ask:true, reply:['Vexar opens his mouth to answer and then closes it again. It is clearly not a question anyone has ever asked him.','"I want," he says slowly, testing the word, "for the bell to stop."'] },
     { t:'"Why are your flames blue?"', ask:true, reply:['"Cold water," he says. "Every day. From the Lake of Ash. They pour it down my throat at dawn and at dusk, so the fire never takes."','He breathes out. The snow in front of him does not melt. It freezes harder, into little blue crystals. "This is what is left."'] },
-    { t:'Fight him', h:'He is strong, and he does not want to stop.', fight:{ enc:'vexarDuel', win:'vexarBreaks', lose:'vexarWins' } },
+    { t:'Fight him', h:'A saga battle. He is strong, and he does not want to stop.', fight:{ enc:'vexarDuel', win:'vexarBreaks', lose:'vexarWins' } },
     { t:'Call him brother', h:'He has never heard the word.', req:(s) => !!s.flags.knowsVexar, fx:{ hope:4, flags:{ calledBrother:true }, done:'vexarSeen' }, img:'D24', who:'V5',
       out:['Vexar flinches as if you had struck him. For a long moment the cold fire in his throat goes out entirely, and he is just a thin, frightened dragon on a mountain.','"I have no brother," he says, and leaves. He flies badly. He has never been allowed to fly far. You watch him all the way to the horizon.'] },
     { t:'Let him go', fx:{ done:'vexarSeen' }, img:'D24', out:['You turn your back. It is either the bravest or the stupidest thing you have ever done.','Behind you, chains rattle. Wings open. Then nothing but the wind, and a trail of blue frost leading north.'] },
@@ -176,7 +176,7 @@ refugees: { place:'Refugees', title:'Out of the North',
   ],
   choices:[
     { t:'"Where are they from?"', ask:true, reply:['"Everywhere north of the pass," says Edda. "Villages Harrow bought. Villages the Quench drowned for keeping a fire. One woman walked from the coast. Forty days." She shakes her head. "Forty days, with a baby, because somebody told her a dragon had come back."'] },
-    { t:'Take them in', h:'Hope, and more mouths.', fx:{ hope:12, gold:-15, done:'refugees' }, img:'D10',
+    { t:'Take them in', h:'Hope, and more mouths.', fx:{ hope:12, gold:-15, done:'refugees', flags:{ refugeesIn:true } }, img:'D10',
       out:['It is crowded. It is loud. It is warm. By the end of the season the refugees are digging new houses and the old villagers are pretending to complain about it.','Edda has adopted at least four of them. She denies this.'] },
     { t:'Send them to the warren', req:(s) => s.flags.goblins === 'allied', fx:{ hope:8, done:'refugees', flags:{ warrenGrew:true } }, img:'D11',
       out:['Old Gnash takes one look and says the warren could use more hands that are not goblin-shaped. Within a week the humans are mining and the goblins are learning to bake.','The bread is terrible. Everyone eats it anyway.'] },
@@ -228,7 +228,7 @@ siege: { place:'The siege', title:'Three Companies',
   ],
   choices:[
     { t:'"Why do you hate fire?"', ask:true, reply:['Ysolde Marr looks up at you, at last.','"I was nine," she says, "when the last of the fire-priests burned my village for hiding a Quench novice. I watched my mother try to put out our roof with snow." Her voice does not change at all. "Fire takes. That is all it has ever done. Your kind only taught it to smile while it did."'] },
-    { t:'Defend the village', fight:{ enc:'siege', win:'siegeWon', lose:'siegeLost' } },
+    { t:'Defend the village', h:'A saga battle', fx:{ done:'siege' }, fight:{ enc:'siege', win:'siegeWon', lose:'siegeLost' } },
   ] },
 siegeWon: { bg:'D14', who:'P5', place:'The siege', title:'The Retreat',
   text:['The ice wall melts in a single breath. The companies break. Ysolde Marr is the last to leave the field, walking, her horse dead in the slush behind her.','"Come to the Hold, then," she calls up to you, not loudly. "Come and see what we built to answer you."'],
@@ -247,8 +247,12 @@ ch2summer: { place:'The Spring', title:'The Second Summer',
     { bg:'A5', who: s.flags.goblins ? 'P2' : null, text:[
       s.flags.goblins ? 'Snikkit reads the reports aloud from his ledger: Quench companies gathering at the Grey Hold. Harrow\'s riders on every road. And one line underlined twice: "the blue one has been seen flying at night, alone, in circles."' : 'The goblins leave another charcoal note: "GRAY ARMY COMING. ALSO BLU DRAGON FLYS AT NITE. ALONE. IN CIRCLS."',
     ] },
+    { bg:'D13', text:[
+      'And then, in the last week of the summer, the bell stops ringing. In the silence, from the north road, comes the sound of a great many boots.',
+      `By noon there is smoke over ${PLACES[firstSaved(s)].name}. Not woodsmoke. Steam.`,
+    ] },
   ],
-  choices:[ { t:'Fly', go:'map' } ] },
+  choices:[ { t:'Fly to the village', go:'siege' } ] },
 ch2ashfall: { place:'The Grey Hold', title:'The Bell',
   pages: (s) => [
     { bg:'D17', text:[
@@ -265,7 +269,7 @@ kindleLate_ashby:   { bg:'A9', place:'Ashby', title:'Last Chance', text:['Ashby 
 kindleLate_hollin:  { bg:'C21', place:'Hollin', title:'Last Chance', text:['Hollin shivers under the peaks. The children are back on the roof.'], choices:[ { t:'Kindle it', fx:{ kindle:'hollin', hope:6, done:'kindle2_hollin' }, img:'C22' }, { t:'Not now', go:'map', refund:true } ] },
 
 /* ── The assault ── */
-holdApproach: { place:'The Grey Hold', title:'Under the Bell',
+holdApproach: { place:'The Grey Hold', title:'Under the Bell', card:{ kicker:'Chapter Two · The Grey Hold', num:'Part IV', title:'Under the Bell', bg:'D18', sub:'The assault' },
   pages: (s) => [
     { bg:'D18', text:[
       'The Grey Hold stands on its cliff like a tombstone with towers. Every window is lit. Every wall is wet: they have been pouring water down the stones for days, to make them hard to burn.',
@@ -283,10 +287,10 @@ holdApproach: { place:'The Grey Hold', title:'Under the Bell',
       out:['The chapel floor bursts upward in a shower of flagstones and goblins. By the time the Quench understand what has happened, you are already inside, and Old Gnash is ringing the bell himself, very badly, and laughing.'] },
     { t:'Fly to Aurelia\'s gate', h:'She opens it from inside.', req:(s) => !!s.flags.inside, fx:{ done:'hold', hope:3 }, go:'holdTower', img:'D20', who:'P4',
       out:['The north gate swings open on oiled hinges. Aurelia stands in it with her lantern, white-faced and furious and very brave.','"Up," she says. "He is in the bell tower. With her."'] },
-    { t:'Break the gate', h:'The hard way.', fight:{ enc:'gate', win:'gateWon', lose:'gateLost' } },
+    { t:'Break the gate', h:'The hard way. A saga battle.', fight:{ enc:'gate', win:'gateWon', lose:'gateLost' } },
   ] },
 gateWon: { bg:'D21', place:'The Grey Hold', title:'Through the Gate',
-  text:['The gate goes down in steam and splinters. Beyond it, in the courtyard, the Quench lay down their lances one by one. Some of them are crying. One of them, you notice, is Ser Aldric.','Above you, the bell has stopped. In the silence you can hear chains moving, high in the tower.'],
+  text:(s) => s.flags.aldricGate ? ['Ser Aldric lowers his lance. Then he turns round, walks to the postern beside the great gate, and unbars it with his own hands. Nobody stops him. Nobody even tries.','In the courtyard, the Quench lay down their lances one by one, the way he did. Some of them are crying.','Above you, the bell has stopped. In the silence you can hear chains moving, high in the tower.'] : ['The gate goes down in steam and splinters. Beyond it, in the courtyard, the Quench lay down their lances one by one. Some of them are crying.', s.flags.aldricBurned ? 'Ser Aldric is not among them.' : (s.flags.spared || s.flags.message) ? 'One of them, you notice, is Ser Aldric.' : '','Above you, the bell has stopped. In the silence you can hear chains moving, high in the tower.'].filter(Boolean),
   choices:[ { t:'Climb the tower', fx:{ done:'hold' }, go:'holdTower' } ] },
 gateLost: { bg:'D18', place:'The Grey Hold', title:'Driven Off',
   text:['The walls are too wet and the lances too many. You fall back into the snow with ice in your wings.','But they are exhausted too. When you rise again at dusk, the gate is still broken from your first attack.'],
@@ -311,7 +315,7 @@ holdTower: { place:'The bell tower', title:'The High Warden',
   choices:[
     { t:'"The Ledger paid you?"', ask:true, reply:['"For everything," says Ysolde. "For three hundred years. You think a church can afford an army?" She shakes her head. "Dragon gold, dragon. They took your mothers\' hoards and they paid us with them to drown the rest. Every coin has a mark on it. An open book. A quill."','"Go and look in the cellar," she says, "when this is over. If you are still alive."'] },
     { t:'"Vexar. You do not have to."', ask:true, reply:['Vexar looks at you, and then at Ysolde, and then at the bell.','"I do," he says. "I always have." But his breath, for one moment, is not quite as blue.'] },
-    { t:'Face your brother', fight:{ enc:'vexar', win:'vexarDown', lose:'vexarLost' } },
+    { t:'Face your brother', h:'The last saga battle of the chapter.', fight:{ enc:'vexar', win:'vexarDown', lose:'vexarLost' } },
   ] },
 
 vexarDown: { place:'The bell tower', title: (s) => s.flags.vexarFreed ? 'Fire, Given' : 'The Answer, Silenced',
@@ -361,3 +365,107 @@ ch2end: { place:'The Grey Hold', title:'The Bell Falls Silent',
   ],
   choices:[ { t:'End of chapter two', fx:{ ach:'bell' }, go:'end' } ] },
 });
+
+/* ═══════════ SAGA MODE · chapter two ═══════════ */
+const PARTS2 = [
+  { num:'Part I',   title:'The Answer',       bg:'D01', open:'ch2open' },
+  { num:'Part II',  title:'Three Companies',  bg:'D13', open:'ch2summer' },
+  { num:'Part III', title:'The Bell',         bg:'D17', open:'ch2ashfall' },
+];
+
+Object.assign(SCENES, {
+talk_vexar1: { bg:'D43', who:'V5', place:'The Spring', title:'At the Edge of the Warmth',
+  text:['He comes at night, the way the white wolf used to. A thin blue shape on the snow at the very edge of your warmth, where the meltwater starts to freeze again.','He does not come closer. He lies down with his chin on his claws, chains spread around him on the snow, and watches the steam rise off your spring as if it were the most extraordinary thing he has ever seen.','Perhaps it is.'],
+  choices:[
+    { t:'"Does the bell hurt?"', ask:true, reply:['"It does not hurt," says Vexar. "It pulls." He touches the iron collar at his throat. "When it rings, the chains go tight. When it rings three times, I must come home."','"It has not rung for me tonight," he says. "I think they think I am hunting you."'] },
+    { t:'"What do they call you, in the Hold?"', ask:true, reply:['"The Answer," says Vexar. "As in: the answer to you." He considers this. "I did not choose it. I did not choose anything. Until the pass."','"On the pass," he says, "I chose not to drag you home. I am still not sure why. I think about it a great deal."'] },
+    { t:'Push half your kill to the edge of the warmth', h:'He will remember this.', fx:{ flags:{ vexarTrust:true, knowsVexar:true }, hope:3 }, out:['He eats it slowly, the way someone eats who has only ever been fed water.','In the morning there is a shape drawn in the snow at the edge of the warmth: two dragons, side by side. This time nobody has scratched it out.'], go:'lair' },
+    { t:'Tell him to go', fx:{ dread:2 }, out:['He goes. He does not argue. He has never once in his life been allowed to argue.'], go:'lair' },
+  ] },
+talk_mirelle3: { bg:'D45', who:'P3', place:'The Spring', title:'Two Eggs',
+  text:['Mirelle has walked all the way from her hut in the snow, which she says she never does, and sits by your spring with her hands in her sleeves.','"I did not tell you everything," she says. "About Caldra. About the night they took her."','"She laid two eggs that spring. One red, one pale. She hid the red one in a hot spring under a mountain, in the south, where nobody would think to look. The pale one she was carrying when they caught her."'],
+  choices:[
+    { t:'"The pale one was Vexar."', ask:true, reply:['"Yes," says Mirelle. "They hatched him in the dark on cold water. They told him fire was a sin. They told him he was the cure for you."','"He is not your enemy, little one," she says. "He is your brother, and they have spent his whole life lying to him."'] },
+    { t:'"How do you break a chain like his?"', ask:true, reply:['"Not with fire," says Mirelle. "Fire taken, fire forced, only makes the iron colder. The Quench know that. They built the chains to drink it."','"Fire given," she says, "is a different thing. If he lets you. If he wants it." She looks at you. "Make him want it."'] },
+    { t:'"Thank you for telling me."', fx:{ flags:{ knowsVexar:true, chainsLore:true }, hope:3 }, out:['Mirelle pats your nose and goes home in the snow. Halfway down the hill she stops, and looks north, at the Hold, for a long time.'], go:'lair' },
+  ] },
+talk_aurelia3: { bg:'D46', who:'P4', place:'The Spring', title:'My Mother\'s Key',
+  text:['Aurelia has been quiet all evening. Then, without looking at you, she takes something out of her collar on a string: a small iron key, worn smooth by a thumb.','"My mother has the other one," she says. "There are only two. They open the collar on the Answer. On Vexar."','"She gave me this one when I took my vows. In case anything happened to her. She said: the Answer must never be without a keeper."'],
+  choices:[
+    { t:'"Why are you telling me this?"', ask:true, reply:['Aurelia turns the key over in her fingers.','"Because I used to sit by the grate and listen to him," she says. "And I thought he was singing. And he was not." She closes her hand around it. "When the time comes, I want to be the one who opens it."'] },
+    { t:'"Keep it. Bring it to the Hold."', h:'Aurelia and her key will be there at the end.', fx:{ flags:{ keyAurelia:true }, hope:3 }, out:['She puts it back inside her collar. Her hand stays over it for a long time.'], go:'lair' },
+  ] },
+talk_edda3: { bg:'D44', who:'P9', place:'The Spring', title:'Eighty More',
+  text:['Edda comes up from Kettle with flour in her hair and the look of someone who has not sat down in a week.','"Eighty more," she says. "From the north. We have put them in the hall, in the stables, in my kitchen. There is a family of six living in my kitchen. The baby has decided I am his grandmother."','She lowers herself onto a warm rock with a groan. "I wanted to say thank you. Then I wanted to say: if the grey ones come, there are a lot more of us now. And we all know where your spring is. And we have all got buckets."'],
+  choices:[
+    { t:'"Buckets?"', ask:true, reply:['"Hot water," says Edda, as if it were obvious. "From your spring. The Quench pour cold water on fires. We thought we might pour hot water on the Quench."','"It was the baby\'s idea," she adds. "Probably."'] },
+    { t:'"Then bring the buckets."', h:'Kettle will help if the Quench come.', fx:{ flags:{ buckets:true }, hope:3 }, out:['"Good," says Edda, and goes home to organise eighty people with buckets, which you suspect she will enjoy very much.'], go:'lair' },
+  ] },
+talk_snikkit3: { bg:'C51', who:'P2', place:'The Spring', title:'The Quench Ledger',
+  text:['Snikkit is very pleased with himself. He has a second ledger now. It is grey, with a snuffed candle stamped on the cover, and it smells of somebody else\'s pocket.','"A supply list," he says. "From a Quench wagon. I did not steal it. I found it, while the wagon was not looking."','He opens it. "Water barrels: three hundred. Chains: forty. Lances: a great many. And on the last page," he says, "a list of every gate in the Grey Hold. With the times the guards change."'],
+  choices:[
+    { t:'"Which gate is weakest?"', ask:true, reply:['"The north gate," says Snikkit. "Changes guard at the third bell. For about as long as it takes to say: hello, I am a dragon."','He writes it down. Then he underlines it. Then he draws a very small dragon next to it, looking smug.'] },
+    { t:'"Good work, steward."', fx:{ flags:{ gateList:true }, gold:10 }, out:['Snikkit goes the colour of a ripe plum. He has never been called steward before. He writes that down too.'], go:'lair' },
+  ] },
+});
+
+const TALKS2 = [
+  { id:'snikkit3', who:'P2', t:'The Quench ledger', from:0, req:(s) => s.flags.goblins === 'allied' },
+  { id:'edda3',    who:'P9', t:'Eighty more', from:0, req:(s) => !!s.flags.refugeesIn },
+  { id:'vexar1',   who:'V5', t:'At the edge of the warmth', from:1, req:(s) => !!(s.flags.calledBrother || s.flags.duelMercy || s.flags.duelled) },
+  { id:'mirelle3', who:'P3', t:'Two eggs', from:1, req:(s) => !!s.done.chains },
+  { id:'aurelia3', who:'P4', t:'My mother\'s key', from:0, req:(s) => s.flags.aurelia === 'held' && !s.flags.inside },
+];
+
+/* ── Saga battles of chapter two ── */
+ENCOUNTERS.vexarDuel.beats = [
+  { id:'snag', img:'D36', who:'V5', kicker:'Your brother', title:'The Chain Catches',
+    when:(B) => F0(B).hp > 0 && F0(B).hp <= F0(B).max * .8,
+    text:['Vexar lunges, and one of his own chains snags on a spur of rock and yanks him short. He crashes into the snow with a sound like a sack of iron, wings tangled, collar dragging his head down.','For a moment he just lies there. He does not try to get up. He looks at you with his cold blue eyes as if he is waiting to see what fire does, when it has the chance.'],
+    choices:[
+      { t:'Strike while he is caught', h:'It would be easy.', log:'You strike. He takes it without a sound.', fx:{ dread:3 }, act:(B) => { hit(B, F0(B), 14); } },
+      { t:'Unhook the chain', h:'End it here.', end:'win', fx:{ flags:{ duelMercy:true }, hope:4 } },
+    ] },
+];
+ENCOUNTERS.siege.beats = [
+  { id:'wall', img:'D37', kicker:'The siege', title:'The Ice Wall Closes',
+    when:(B) => B.turn >= 2,
+    text: (s) => [`Behind the knights, the wardens have nearly finished. The wall of poured ice curves all the way around ${PLACES[firstSaved(s)].name} now, chest-high and climbing, and inside it the hearths are going out one by one.`,'You can hear children crying behind it.'],
+    choices:[
+      { t:'Melt the wall', h:'The village stays warm. The knights get a free strike at you.', log:'The wall goes up in steam. A lance takes you in the side while you do it.', fx:{ hp:-9, hope:4 } },
+      { t:'Burn the knights first', h:'The village will freeze a little.', log:'You burn the knights. Behind the wall, the last hearth goes out.', fx:{ hope:-4 }, act:(B) => { alive(B).forEach(f => hit(B, f, 6)); } },
+    ] },
+  { id:'helpers', img:(s) => s.flags.buckets ? 'D39' : 'D38', who:(s) => s.flags.buckets ? 'P9' : 'P2', kicker:'Help arrives', title:(s) => s.flags.buckets ? 'Eighty Buckets' : 'Under the Ice',
+    when:(B, s) => B.foes.reduce((a, f) => a + f.hp, 0) <= B.foes.reduce((a, f) => a + f.max, 0) * .55 && (!!s.flags.buckets || s.flags.goblins === 'allied'),
+    text:(s) => s.flags.buckets ? ['Out of the village, through a gap in the melting wall, comes Edda. Behind her come eighty people with eighty buckets, steaming. The water is from your spring.','"Now!" shouts Edda, and eighty buckets of hot water go over the Quench at once.'] : ['The ice under the wardens bulges, cracks, and bursts upward in a fountain of goblins. Snikkit is at the front, spectacles askew, waving a shovel.','"We dug!" he shouts. "We were going to dig to the Hold, but we heard shouting, so we turned left!"'],
+    choices:[ { t:'Together!', log:'The Quench line breaks apart in steam and confusion.', act:(B) => { alive(B).forEach(f => { hit(B, f, 7); f.st.stun = 1; }); } } ] },
+];
+ENCOUNTERS.gate.beats = [
+  { id:'aldric', img:'D40', who:'P10', kicker:'An old face', title:'Ser Aldric',
+    when:(B, s) => B.turn >= 2 && !!(s.flags.spared || s.flags.message || s.flags.yielded || s.flags.caught),
+    text:(s) => ['In the middle of the gate, between two knights, stands a young man with a burn scar on one cheek. He has his lance levelled at you. His hands are shaking.','It is Ser Aldric. The knight from the ice at Ashby.', s.flags.caught ? '"You pulled me out of the river," he says, very quietly. "Nobody in the Quench would have done that. Nobody."' : '"You let me walk home," he says, very quietly. "Do you know what they did, when I told them that? They took my helm away."'],
+    choices:[
+      { t:'"Ser Aldric."', h:'Just his name.', end:'win', fx:{ flags:{ aldricGate:true }, hope:5 } },
+      { t:'Burn through him', h:'He is in the way.', log:'Aldric goes down. The knights beside him do not.', fx:{ dread:6, flags:{ aldricBurned:true } }, act:(B) => { hit(B, F0(B), 14); } },
+    ] },
+];
+ENCOUNTERS.vexar.beats = [
+  { id:'yank', img:'D41', who:'P5', kicker:'The High Warden', title:'She Pulls the Chain',
+    when:(B) => F0(B).hp > 0 && F0(B).hp <= F0(B).max * .8,
+    text:['Ysolde Marr takes hold of the master chain and hauls on it with both hands. Vexar\'s collar snaps tight. He screams, and the scream comes out as frost, a blast of it that whitens the whole tower.','"Again," says Ysolde, to him, and pulls.'],
+    choices:[
+      { t:'Burn the chain out of her hands', h:'Let him fight for himself.', log:'The master chain glows, and Ysolde lets go with a cry. Vexar sags in the slack, gasping.', fx:{ flags:{ chainBurned:true }, hope:3 }, act:(B) => { F0(B).st.stun = 1; } },
+      { t:'Let her', h:'He hits harder. So do you.', log:'Vexar comes at you with everything she has put into him.', act:(B) => { F0(B).st.fury = (F0(B).st.fury || 0) + 2; } },
+    ] },
+  { id:'key', img:'D42', who:'P4', kicker:'A small iron key', title:'Aurelia Throws the Key',
+    when:(B, s) => B.turn >= 3 && !!s.flags.keyAurelia,
+    text:['Aurelia comes up the last of the stairs at a run, takes one look at her mother at the chain, and throws something. It turns over and over in the air, small and dark, and rings against Vexar\'s collar.','A key. It falls into the lock as if it had always meant to.','"Mother," says Aurelia, "stop."'],
+    choices:[ { t:'Turn it', h:'With one claw. Gently.', log:'The collar opens. For the first time in his life, Vexar can lift his head all the way.', fx:{ flags:{ knowsVexar:true, collarOpen:true }, hope:6 }, act:(B) => { F0(B).st.stun = 1; F0(B).hp = Math.min(F0(B).hp, Math.round(F0(B).max * .5)); } } ] },
+  { id:'brother', img:'D47', who:'V5', kicker:'Your brother', title:'"Brother?"',
+    when:(B, s) => F0(B).hp > 0 && F0(B).hp <= F0(B).max * .4 && !!(s.flags.calledBrother || s.flags.vexarTrust || s.flags.duelMercy || s.flags.collarOpen),
+    text:(s) => ['Vexar stops. Not because he is beaten. He just stops, in the middle of the tower, under the bell, with frost dripping from his jaw.', s.flags.vexarTrust ? '"You fed me," he says. "At the edge of the warmth. Nobody ever fed me. They only poured."' : s.flags.duelMercy ? '"On the pass," he says. "You unhooked the chain. You did not have to."' : '"You called me something," he says. "On the pass. A word I did not know."','"Is it true?" he asks. "Brother?"'],
+    choices:[
+      { t:'Offer your fire', h:'Not at him. At the chains.', end:'win', fx:{ flags:{ vexarFreed:true } } },
+      { t:'Finish it', h:'He is still the Answer.', log:'You do not answer. He understands.', fx:{ dread:6 } },
+    ] },
+];

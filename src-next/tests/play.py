@@ -20,7 +20,7 @@ with sync_playwright() as p:
         pg.evaluate("()=>{S=freshState();S.name='Testwing';S.stage=2;S.hp=S.maxHp=110;S.flags.goblins='allied';S.flags.vexar=(Math.random()<.5?'fled':'freed');S.flags.chainsLore=true;S.hope=45;startChapter3();}")
     else:
         pg.click('[data-a=new]'); pg.wait_for_timeout(200)
-    steps=0; seen=set(); battles=0
+    steps=0; seen=set(); battles=0; skipsc=set()
     while steps<1200:
         steps+=1
         st=pg.evaluate("({screen:S.screen, scene:S.scene, season:S.season, flights:S.flights, hp:S.hp})")
@@ -36,6 +36,7 @@ with sync_playwright() as p:
             idx=rnd.randrange(k)
             txt=ch.nth(idx).inner_text()
             if 'Not now' in txt or 'not enough' in txt or 'Leave them' in txt: idx=0
+            if 'Not now' in ch.nth(idx).inner_text(): skipsc.add(st['scene'])
             ch.nth(idx).click(); pg.wait_for_timeout(60)
         elif scr=='out':
             pg.click('[data-a=outnext]'); pg.wait_for_timeout(40)
@@ -86,6 +87,7 @@ with sync_playwright() as p:
         elif scr=='map':
             if shots and ('map%d'%st['season']) not in seen: seen.add('map%d'%st['season']); shot('map_%d'%st['season'])
             evs=pg.evaluate("Object.keys(PL()).filter(id=>eventAt(id))")
+            evs=[e for e in evs if pg.evaluate(f"eventAt('{e}').scene") not in skipsc]
             # sometimes visit lair to buy
             if rnd.random()<.45:
                 lid=pg.evaluate("Object.keys(PL()).find(k=>PL()[k].kind==='lair')"); pg.click(f'[data-a=sel][data-v={lid}]'); pg.click('[data-a=lair]'); pg.wait_for_timeout(50)

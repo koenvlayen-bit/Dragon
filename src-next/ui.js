@@ -103,7 +103,10 @@ function vOut(){
 
 /* chapter and part cards */
 function showCard(c){ S.card = c; S.screen = 'card'; render(); scrollTo(0, 0); }
-function partCard(i){ const P = PARTS1[i]; return { kicker:'Chapter One · The Thaw', num:P.num, title:P.title, bg:P.bg, sub:SEASONS[i].name, go:P.open }; }
+function partsOf(ch = S.chapter || 1){ return ch === 1 ? PARTS1 : ch === 2 ? PARTS2 : null; }
+const CH_NAME = { 1:'Chapter One · The Thaw', 2:'Chapter Two · The Grey Hold', 3:'Chapter Three · The Gilded Debt' };
+function partCard(i, ch = S.chapter || 1){ const P = partsOf(ch)[i]; return { kicker:CH_NAME[ch], num:P.num, title:P.title, bg:P.bg, sub:SEASONS[i].name, go:P.open }; }
+function talksOf(){ const ch = S.chapter || 1; return ch === 1 ? TALKS1 : ch === 2 ? TALKS2 : []; }
 function vCard(){
   const c = S.card || {};
   return `<div class="card fade-in" data-a="card">
@@ -197,7 +200,7 @@ function vLair(){
     <div class="vis">${plate(ch3 ? 'A16' : 'A3', null, ch3 ? 'The Hollow Crown' : 'Your lair')}
     <div class="hoardbox"><div class="big g"><div class="label">Hoard</div><div class="n">◆ ${S.gold}</div></div>${ch3 ? `<div class="big w"><div class="label">Memories</div><div class="n">✧ ${S.c3.perks.length}</div></div>` : `<div class="big w"><div class="label">Warmth range</div><div class="n">☀ ${glowLevel()}</div></div>`}</div></div><div class="col">
     ${ch3 ? (S.c3.perks.length ? `<div class="stack">${S.c3.perks.map(k => `<div class="ach"><b>${PERKS[k].t}</b><span class="muted small">${PERKS[k].d}</span></div>`).join('')}</div>` : '<p class="muted small" style="margin:0">Reclaim dragon gold from the Ledger\'s vaults and listen to it. Each hoard gives back one ancestral memory.</p>') : '<p class="muted small" style="margin:0">Every 12 gold in your hoard pushes your warmth one step further (up to 16). Upgrades cost gold, but their warmth is permanent.</p>'}
-    ${(S.chapter || 1) === 1 ? talkList() : ''}
+    ${(S.chapter || 1) <= 2 ? talkList() : ''}
     ${UPGRADES.filter(u => !(ch3 && u.id === 'vents')).map(u => {
       const lvl = S.upgrades[u.id], maxed = lvl >= u.max, cost = u.cost[lvl], ok = !maxed && S.gold >= cost && (!u.req || u.req(S));
       return `<div class="upg"><h4>${u.name} ${u.max > 1 ? `<span class="lvl">${lvl}/${u.max}</span>` : ''}</h4><p>${esc(u.d(lvl))}${u.req && !u.req(S) ? `<br><i>${u.reqText}</i>` : ''}</p><button class="buy" data-a="buy" data-v="${u.id}" ${ok ? '' : 'disabled'}>${maxed ? 'Built' : `◆ ${cost}`}</button></div>`;
@@ -207,7 +210,7 @@ function vLair(){
   </div></div>`;
 }
 
-function talksOpen(){ return (S.chapter || 1) === 1 ? TALKS1.filter(t => !S.done['talk_' + t.id] && S.season >= (t.from || 0) && (!t.req || t.req(S))) : []; }
+function talksOpen(){ return talksOf().filter(t => !S.done['talk_' + t.id] && S.season >= (t.from || 0) && (!t.req || t.req(S))); }
 function talkList(){
   const av = talksOpen();
   return `<div class="fireside"><div class="label">Evenings at the spring</div>
@@ -237,8 +240,8 @@ function vBattle(){
   if(bt){
     const text = (R(bt.text) || []).filter(Boolean), cs = R(bt.choices) || [{ t:'Continue' }];
     return `<div class="battle beat-on">
-    <div class="vis"><div class="arena" id="arena" data-fx="${AMBIENT[bt.img] || AMBIENT[B.bg] || ''}"><div style="position:absolute;inset:0;background:${BG_FALLBACK[B.bg]}"></div>${artImg(B.bg, 'bgimg')}
-      <div class="beatimg">${artImg(bt.img || B.bg, 'bgimg kb')}</div>${bt.who ? portrait(R(bt.who)) : ''}
+    <div class="vis"><div class="arena" id="arena" data-fx="${AMBIENT[R(bt.img)] || AMBIENT[B.bg] || ''}"><div style="position:absolute;inset:0;background:${BG_FALLBACK[B.bg]}"></div>${artImg(B.bg, 'bgimg')}
+      <div class="beatimg">${artImg(R(bt.img) || B.bg, 'bgimg kb')}</div>${bt.who ? portrait(R(bt.who)) : ''}
     </div></div><div class="col">
     <div class="beat-k">${esc(R(bt.kicker) || 'A moment in the fight')}</div>
     <h2>${tx(R(bt.title))}</h2>
@@ -360,7 +363,8 @@ function anim(kind, target){
 function shake(who){ setTimeout(() => { const el = document.getElementById(who === 'me' ? 'me' : 'foe-' + who.i); if(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } }, 0); }
 
 /* ── flow ── */
-function openScene(id){ S.scene = id; S.out = null; S.page = 0; S.talk = []; S.asked = {}; S.ovr = null; S.screen = 'scene'; render(); scrollTo(0, 0); }
+function openScene(id){ const sc0 = SCENES[id]; if(sc0 && sc0.card && !S.done['card_' + id]){ S.done['card_' + id] = true; return showCard(Object.assign({ go:id }, sc0.card)); }
+  S.scene = id; S.out = null; S.page = 0; S.talk = []; S.asked = {}; S.ovr = null; S.screen = 'scene'; render(); scrollTo(0, 0); }
 function navigate(go){
   if(!go || go === 'map') return goMap();
   if(go === 'create'){ S.screen = 'create'; render(); return scrollTo(0, 0); }
@@ -383,8 +387,6 @@ function choose(i){
 function goMap(){
   if((S.chapter || 1) >= 3){
     if(S.season === 1 && !S.done.bounty && S.c3.bounty >= 10 && S.flights <= 2){ S.done.bounty = true; S.flights = Math.max(0, S.flights - 1); return openScene('bounty'); }
-  } else if((S.chapter || 1) >= 2){
-    if(S.season === 1 && !S.done.siege && S.flights <= 2){ S.done.siege = true; S.flights = Math.max(0, S.flights - 1); return openScene('siege'); }
   }
   if(S.flights <= 0) return turnSeason();
   S.screen = 'map'; UI.confirmEnd = false; render();
@@ -405,13 +407,13 @@ document.addEventListener('click', (e) => {
   const a = el.dataset.a, v = el.dataset.v;
   if(a !== 'endseason') UI.confirmEnd = false;
   switch(a){
-    case 'ch2': startChapter2(); showCard({ kicker:'Eternal Hoard', num:'Chapter Two', title:'The Grey Hold', bg:'A7', sub:'Emberveld, the following year', go:S.scene }); break;
+    case 'ch2': startChapter2(); showCard(Object.assign(partCard(0, 2), { sub:'Emberveld, the following year' })); break;
     case 'ch3': startChapter3(); showCard({ kicker:'Eternal Hoard', num:'Chapter Three', title:'The Gilded Debt', bg:'A14', sub:'Veyrmark, in the south', go:S.scene }); break;
     case 'new': S = freshState(); UI.nameDraft = ''; showCard(partCard(0)); break;
     case 'card': { const g = S.card && S.card.go; S.card = null; if(g === 'create'){ S.screen = 'create'; render(); scrollTo(0, 0); } else openScene(g || 'egg'); break; }
     case 'beat': beatChoose(+el.dataset.i); break;
     case 'auto': autoFight(); break;
-    case 'talk': { const t = TALKS1.find(x => x.id === v); if(t){ S.done['talk_' + t.id] = true; openScene('talk_' + t.id); } break; }
+    case 'talk': { const t = talksOf().find(x => x.id === v); if(t){ S.done['talk_' + t.id] = true; openScene('talk_' + t.id); } break; }
     case 'continue': { const l = load(); if(l){ S = l; if(S.screen === 'battle' && !S.battle) S.screen = 'map'; if(S.battle) S.battle.busy = false; render(); } break; }
     case 'title': S.screen = 'title'; render(); break;
     case 'feats': UI.feats = !UI.feats; render(); break;
@@ -433,7 +435,7 @@ document.addEventListener('click', (e) => {
     case 'buy': { const u = UPGRADES.find(x => x.id === v), l = S.upgrades[v], c = u.cost[l]; if(l < u.max && S.gold >= c && (!u.req || u.req(S))){ S.gold -= c; S.upgrades[v]++; if(v === 'pool'){ S.maxHp += 15; S.hp += 15; } toastText(`${u.name} built`); render(); } break; }
     case 'rest': if(S.flights > 0){ S.flights--; S.hp = S.upgrades.pool ? S.maxHp : Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .5)); toastText('You sleep on your hoard.'); if(S.flights <= 0) goMap(); else render(); } break;
     case 'endseason': if(!UI.confirmEnd){ UI.confirmEnd = true; render(); } else { UI.confirmEnd = false; S.flights = 0; goMap(); } break;
-    case 'nextseason': S.report = null; if((S.chapter || 1) === 1 && PARTS1[S.season]){ showCard(partCard(S.season)); break; } openScene(((S.chapter || 1) >= 3 ? SEASON_OPEN_3 : (S.chapter || 1) >= 2 ? SEASON_OPEN_2 : { 1:'summer', 2:'ashfall', 3:'winter' })[S.season] || 'ending'); break;
+    case 'nextseason': S.report = null; if(partsOf() && partsOf()[S.season]){ showCard(partCard(S.season)); break; } openScene(((S.chapter || 1) >= 3 ? SEASON_OPEN_3 : (S.chapter || 1) >= 2 ? SEASON_OPEN_2 : { 1:'summer', 2:'ashfall', 3:'winter' })[S.season] || 'ending'); break;
     case 'tgt': if(S.battle && !S.battle.busy){ S.battle.tgt = +el.dataset.i; render(); } break;
     case 'act': if(v === 'struggle') playerAct('struggle'); else playerAct(v); break;
   }
