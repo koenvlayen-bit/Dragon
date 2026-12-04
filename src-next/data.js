@@ -40,6 +40,43 @@ const LOOK_OPTS = {
     { id:'gold', name:'Gold', d:'Hits all + shield' }, { id:'fluid', name:'Steam', d:'Hits all + cleanse' },
   ],
 };
+/* ── The hatching: creation steps ── */
+LOOK_OPTS.temper = [
+  { id:'hungry',  name:'Hunger',    d:'Wild +8, dread +3' },
+  { id:'curious', name:'Curiosity', d:'Hope +5' },
+  { id:'proud',   name:'Pride',     d:'Dread +6' },
+  { id:'lonely',  name:'Loneliness',d:'Hope +3, wild −3' },
+];
+const LOOK_FLAVOUR = {
+  crimson:'Red as a forge. Red as the mother you never met.', obsidian:'Black as the deep rock. You vanish in any shadow.',
+  'storm-grey':'Grey as a winter sky that has decided to fight back.', 'gold-bronze':'Old metal, old fire. You look like treasure.',
+  ram:'Heavy curled horns, made for breaking things.', spike:'A row of spikes. Nobody will grab you by the head.',
+  crown:'A ring of horns like a crown. You look like you were expected.', none:'No horns at all. Smooth, quick, and hard to read.',
+  armored:'Thick plates, overlapping like roof-slates. Arrows slide off.', ridged:'Ridges of bone along your back. Whatever hits you, bleeds.',
+  leathery:'Supple hide, warm wings you can wrap around yourself like a cloak.', strange:'Your scales glow faintly, in patterns nobody has seen for three hundred years.',
+  club:'A knot of bone at the end of your tail, heavy as a hammer.', whip:'Long, thin and fast. It cracks like a coachman\'s whip.',
+  venom:'A curved barb that drips green. It burns where it goes in.', fin:'A broad fin, like a sail. It sweeps whole lines off their feet.',
+  fire:'Plain, honest fire. It burns, and keeps burning.', shadow:'Black flame that eats the light. They cannot see what they cannot see.',
+  gold:'Molten gold. It splashes everyone, and cools on you like armour.', fluid:'Scalding steam. It finds every gap, and washes the frost away.',
+  hungry:'You are hungry. You will always be hungry. The world looks like something to eat.',
+  curious:'You want to know what everything is. Snow. Stars. That noise in the north.',
+  proud:'You are the last dragon. The world should know it, and kneel.',
+  lonely:'The shell is empty. The cave is empty. Somebody should be here, and nobody is.',
+};
+const CSTEPS = [
+  { k:'color',   t:'Your scales',  intro:'The last of the shell slides off you into the hot water. In the steam, for the first time, you see yourself.' },
+  { k:'horns',   t:'Your horns',   intro:'Something itches on your skull. Something is growing there, and it has opinions.' },
+  { k:'hide',    t:'Your hide',    intro:'The cold presses on you from every side. Your body answers it.', kit:'hide' },
+  { k:'tail',    t:'Your tail',    intro:'Behind you, something long and restless lashes in the water. It is yours, apparently.', kit:'tail' },
+  { k:'element', t:'Your breath',  intro:'Deep in your chest, something catches, like a spark in dry grass.', kit:'element' },
+  { k:'temper',  t:'Your first feeling', intro:'You open your eyes properly for the first time. And the very first thing you feel is…' },
+  { k:'name',    t:'Your name',    intro:'Somewhere, three hundred years ago, someone meant to give you a name. Now you will have to choose your own.' },
+];
+/* close-up art per attribute: the old Dragon Saga details, plus new breath paintings (B1–B4) */
+const DETAIL_ART = (k, v) => k === 'element' ? { fire:'B1', shadow:'B2', gold:'B3', fluid:'B4' }[v] : `../art/${k}-${v}.webp`;
+const ELEMENT_FX = { fire:'embers glow', shadow:'smoke glowv', gold:'glint glowy', fluid:'steam glowb' };
+const TEMPER_FX = { hungry:{ wild:8, dread:3 }, curious:{ hope:5 }, proud:{ dread:6 }, lonely:{ hope:3, wild:-3 } };
+
 const NAME_PRESETS = ['Emberwake','Duskfang','Vaelithra','Korrathis','Nyxaria','Aurumis','Skarnoth','Thalassor','Cinderveil','Hearthmaw'];
 
 const STAGES = ['Hatchling','Whelp','Young dragon'];

@@ -149,7 +149,7 @@ async function playerAct(id){
     case 'claw': { const d = hit(B, t, (5 + S.upgrades.forge * 3) * P - chillPen); B.log = `You rake ${t.name} for ${d}.`; anim('claw', t); break; }
     case 'breath': {
       const soak = me.st.soak ? .5 : 1, el = S.look.element;
-      anim('breath', el === 'gold' || el === 'fluid' ? null : t);
+      anim('breath', el === 'gold' || el === 'fluid' ? null : t); flashDetail('element');
       if(el === 'fire'){ const d = hit(B, t, 9 * P * soak - chillPen, { breath:true }); if(t.hp > 0) t.st.burn = (t.st.burn || 0) + 3; B.log = `Dragonfire! ${d} damage, and ${t.name} burns.`; }
       if(el === 'shadow'){ const d = hit(B, t, 8 * P * soak - chillPen, { breath:true }); if(t.hp > 0) t.st.blind = 2; B.log = `Black flame: ${d} damage. ${t.name} can barely see.`; }
       if(el === 'gold'){ let tot = 0; alive(B).forEach(f => tot += hit(B, f, 5 * P * soak - chillPen, { breath:true })); me.st.block = (me.st.block || 0) + 6; B.log = `Molten gold washes over everything: ${tot} damage, and it cools on your scales as armour.`; }
@@ -158,14 +158,14 @@ async function playerAct(id){
       break; }
     case 'tail': {
       const tb = S.upgrades.forge * 2;
-      anim('claw', t);
+      anim('claw', t); flashDetail('tail');
       if(S.look.tail === 'club'){ const d = hit(B, t, (6 + tb) * P - chillPen); if(t.hp > 0 && !t.st.stunImmune && !t.tags.includes('boss') && !t.tags.includes('construct')){ t.st.stun = 1; B.log = `Your tail club lands: ${d}. ${t.name} is stunned.`; } else B.log = `Your tail club lands: ${d}.${t.tags.includes('boss') ? ' Too big to stun.' : ''}`; }
       if(S.look.tail === 'whip'){ let d = 0; for(let k = 0; k < 3; k++) d += hit(B, t, (3 + tb / 2) * P - chillPen / 2); B.log = `Three lashes: ${d} damage.`; }
       if(S.look.tail === 'venom'){ const d = hit(B, t, (3 + tb) * P); if(t.hp > 0) t.st.poison = (t.st.poison || 0) + 4; B.log = `The barb sinks in: ${d}, and poison.`; }
       if(S.look.tail === 'fin'){ let tot = 0; alive(B).forEach(f => tot += hit(B, f, (4 + tb) * P - chillPen)); me.st.evade = 1; B.log = `You sweep the field: ${tot} damage. You will dodge the next blow.`; }
       break; }
     case 'guard': {
-      const h = S.look.hide;
+      const h = S.look.hide; flashDetail('hide');
       me.st.block = (me.st.block || 0) + (h === 'armored' ? 12 : 7);
       if(h === 'ridged') me.st.thorns = 4;
       if(h === 'leathery') me.st.heatNext = 2;

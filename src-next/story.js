@@ -24,6 +24,7 @@ firstWarmth: { place:'The Spring', title:'Water, Running',
   pages:[
     { bg:'C02', text: (s) => [
       'You crawl to the mouth of the cave on legs that do not yet agree with each other. Outside, the whole world is white and silent and dead.',
+      LOOK_FLAVOUR[s.look.temper || 'curious'],
       `You open your jaws for the first time, mostly to complain, and a thread of ${BREATH_WORD[s.look.element]} comes out. It is thin as a candle and twice as surprised.`,
       'Where it touches, the snow goes soft. An icicle drips. Then another. Then, behind you, a sound no one in Emberveld has heard in living memory: water, running.',
     ] },

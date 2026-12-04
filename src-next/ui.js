@@ -45,21 +45,41 @@ function vTitle(){
   </div>`;
 }
 
+/* ── The dragon, composed: body, breath aura, and close-ups of hide, tail and breath ── */
+function swatch(L){ return (LOOK_OPTS.color.find(o => o.id === L.color) || {}).sw || '#888'; }
+function detailImg(k, v, L, cls){
+  const src = DETAIL_ART(k, v);
+  const tint = k === 'element' ? '' : `<i class="tint" style="background:${swatch(L)}"></i>`;
+  const img = k === 'element' ? artImg(src, cls) : `<img class="${cls}" src="${src}" alt="">`;
+  return img + tint;
+}
+function dragonForge(L, focus, small){
+  const opt = (k) => (LOOK_OPTS[k].find(o => o.id === L[k]) || {}).name;
+  const det = focus ? `<div class="detail key-${focus}" data-fx="${focus === 'element' ? ELEMENT_FX[L.element] : ''}">${detailImg(focus, L[focus], L, 'dimg kb')}<span>${esc(opt(focus))}</span></div>` : '';
+  const trio = small || UI.cstep !== CSTEPS.length - 1 ? '' : (!focus ? `<div class="trio">${['hide','tail','element'].map(k => `<div class="mini">${detailImg(k, L[k], L, 'dimg')}<span>${esc(opt(k))}</span></div>`).join('')}</div>` : '');
+  return `<div class="forge ${small ? 'small' : ''} el-${L.element}" data-fx="${ELEMENT_FX[L.element]}"><img class="drg" src="${ART.dragon(L, small)}" alt="">${det}</div>${trio}`;
+}
 function vCreate(){
-  const L = S.look, O = LOOK_OPTS;
-  const grp = (key, label, render) => `<div class="opt-group" data-g="${key}"><div class="label">${label}</div><div class="opts">${O[key].map(o => `<button class="opt ${L[key] === o.id ? 'on' : ''}" data-a="look" data-k="${key}" data-v="${o.id}">${render(o)}</button>`).join('')}</div></div>`;
+  const L = S.look, O = LOOK_OPTS, i = Math.max(0, Math.min(UI.cstep || 0, CSTEPS.length - 1)), st = CSTEPS[i], k = st.k;
+  const dots = `<div class="cdots">${CSTEPS.map((c, j) => `<button class="${j === i ? 'on' : j < i ? 'past' : ''}" data-a="cgo" data-v="${j}" aria-label="${esc(c.t)}"></button>`).join('')}</div>`;
+  let body;
+  if(k === 'name'){
+    body = `<div class="kit"><div><b>${BREATH[L.element].name}</b>${BREATH[L.element].d}</div><div><b>${TAIL[L.tail].name}</b>${TAIL[L.tail].d}</div><div><b>${GUARD[L.hide].name}</b>${GUARD[L.hide].d}</div><div><b>${esc(O.temper.find(o => o.id === L.temper).name)}</b>${esc(O.temper.find(o => o.id === L.temper).d)}</div></div>
+    <input id="name-in" class="name-in" maxlength="20" placeholder="Your dragon's name" value="${esc(UI.nameDraft || '')}" autocomplete="off">
+    <div class="presets">${NAME_PRESETS.map(n => `<button data-a="preset" data-v="${n}">${n}</button>`).join('')}</div>`;
+  } else {
+    const kitLine = st.kit === 'hide' ? `<b>${GUARD[L.hide].name}</b> · ${GUARD[L.hide].d}` : st.kit === 'tail' ? `<b>${TAIL[L.tail].name}</b> · ${TAIL[L.tail].d}` : st.kit === 'element' ? `<b>${BREATH[L.element].name}</b> · ${BREATH[L.element].d}` : '';
+    body = `<div class="opts">${O[k].map(o => `<button class="opt ${L[k] === o.id ? 'on' : ''}" data-a="look" data-k="${k}" data-v="${o.id}">${k === 'color' ? `<div class="sw" style="background:${o.sw}"></div>` : ''}${o.name}${o.d && k !== 'color' ? `<small>${o.d}</small>` : ''}</button>`).join('')}</div>
+    <p class="flav" id="flav">${esc(LOOK_FLAVOUR[L[k]] || '')}</p>${kitLine ? `<p class="kitline">${kitLine}</p>` : ''}`;
+  }
   return `<div class="create fade-in">
-    <div class="vis"><h2 style="color:var(--gold-hi);text-align:center;margin-top:8px">What hatches?</h2>
-    <div class="hero"><img src="${ART.dragon(L)}" alt=""></div></div><div class="col">
-    ${grp('color', 'Scales', o => `<div class="sw" style="background:${o.sw}"></div>${o.name}`)}
-    ${grp('horns', 'Horns', o => o.name)}
-    ${grp('hide', 'Hide · your guard', o => `${o.name}<small>${o.d}</small>`)}
-    ${grp('tail', 'Tail · your strike', o => `${o.name}<small>${o.d}</small>`)}
-    ${grp('element', 'Breath', o => `${o.name}<small>${o.d}</small>`)}
-    <div class="kit"><div><b>${BREATH[L.element].name}</b>${BREATH[L.element].d}</div><div><b>${TAIL[L.tail].name}</b>${TAIL[L.tail].d}</div><div><b>${GUARD[L.hide].name}</b>${GUARD[L.hide].d}</div><div><b>Claw · Roar</b>Always yours</div></div>
-    <div class="opt-group" data-g="name"><div class="label">Name</div><input id="name-in" class="name-in" maxlength="20" placeholder="Your dragon's name" value="${esc(UI.nameDraft || '')}" autocomplete="off"></div>
-    <div class="presets">${NAME_PRESETS.map(n => `<button data-a="preset" data-v="${n}">${n}</button>`).join('')}</div>
-    <button class="btn primary" data-a="hatch">Hatch</button>
+    <div class="vis"><div class="hero">${dragonForge(L, st.kit || null)}</div></div><div class="col">
+    ${dots}
+    <div class="kicker-s">The hatching · ${i + 1} of ${CSTEPS.length}</div>
+    <h2>${esc(st.t)}</h2>
+    <p class="intro-c">${esc(st.intro)}</p>
+    ${body}
+    <div class="cnav">${i ? '<button class="btn ghost" data-a="cback">Back</button>' : '<span></span>'}${k === 'name' ? '<button class="btn primary" data-a="hatch">Hatch</button>' : '<button class="btn primary" data-a="cnext">Next</button>'}</div>
   </div></div>`;
 }
 
@@ -200,6 +220,7 @@ function vLair(){
     <div class="vis">${plate(ch3 ? 'A16' : 'A3', null, ch3 ? 'The Hollow Crown' : 'Your lair')}
     <div class="hoardbox"><div class="big g"><div class="label">Hoard</div><div class="n">◆ ${S.gold}</div></div>${ch3 ? `<div class="big w"><div class="label">Memories</div><div class="n">✧ ${S.c3.perks.length}</div></div>` : `<div class="big w"><div class="label">Warmth range</div><div class="n">☀ ${glowLevel()}</div></div>`}</div></div><div class="col">
     ${ch3 ? (S.c3.perks.length ? `<div class="stack">${S.c3.perks.map(k => `<div class="ach"><b>${PERKS[k].t}</b><span class="muted small">${PERKS[k].d}</span></div>`).join('')}</div>` : '<p class="muted small" style="margin:0">Reclaim dragon gold from the Ledger\'s vaults and listen to it. Each hoard gives back one ancestral memory.</p>') : '<p class="muted small" style="margin:0">Every 12 gold in your hoard pushes your warmth one step further (up to 16). Upgrades cost gold, but their warmth is permanent.</p>'}
+    <div class="mydragon">${dragonForge(S.look, null, true)}<div class="mytrio">${['hide','tail','element'].map(k => `<div class="mini">${detailImg(k, S.look[k], S.look, 'dimg')}<span>${esc({ hide:GUARD, tail:TAIL, element:BREATH }[k][S.look[k]].name)}</span></div>`).join('')}</div></div>
     ${(S.chapter || 1) <= 2 ? talkList() : ''}
     ${UPGRADES.filter(u => !(ch3 && u.id === 'vents')).map(u => {
       const lvl = S.upgrades[u.id], maxed = lvl >= u.max, cost = u.cost[lvl], ok = !maxed && S.gold >= cost && (!u.req || u.req(S));
@@ -347,6 +368,11 @@ function fx(type, target, text){
   f.style.left = (r.left + r.width / 2 + (Math.random() * 30 - 15)) + 'px'; f.style.top = (r.top + r.height * .3 + scrollY) + 'px'; f.style.position = 'absolute';
   document.body.appendChild(f); setTimeout(() => f.remove(), 950);
 }
+function flashDetail(k){
+  const d = document.createElement('div'); d.className = 'strikecard key-' + k;
+  d.innerHTML = detailImg(k, S.look[k], S.look, 'dimg');
+  setTimeout(() => { const arena = document.getElementById('arena'); if(arena){ arena.appendChild(d); setTimeout(() => d.remove(), 1100); } }, 0);
+}
 function anim(kind, target){
   if(kind === 'breath') beam(target);
   const arena = document.getElementById('arena'); if(!arena) return;
@@ -367,7 +393,7 @@ function openScene(id){ const sc0 = SCENES[id]; if(sc0 && sc0.card && !S.done['c
   S.scene = id; S.out = null; S.page = 0; S.talk = []; S.asked = {}; S.ovr = null; S.screen = 'scene'; render(); scrollTo(0, 0); }
 function navigate(go){
   if(!go || go === 'map') return goMap();
-  if(go === 'create'){ S.screen = 'create'; render(); return scrollTo(0, 0); }
+  if(go === 'create'){ S.screen = 'create'; UI.cstep = 0; render(); return scrollTo(0, 0); }
   if(go === 'end'){ if(!S.chapterDone){ S.chapterDone = true; META.runs++; saveMeta(); } S.screen = 'end'; render(); return scrollTo(0, 0); }
   if(go === 'lair'){ S.screen = 'lair'; return render(); }
   if(SCENES[go]) return openScene(go);
@@ -418,13 +444,14 @@ document.addEventListener('click', (e) => {
     case 'title': S.screen = 'title'; render(); break;
     case 'feats': UI.feats = !UI.feats; render(); break;
     case 'look': {
-      S.look[el.dataset.k] = v; UI.nameDraft = (document.getElementById('name-in') || {}).value || UI.nameDraft; render();
-      const order = ['color','horns','hide','tail','element','name'], nx = order[order.indexOf(el.dataset.k) + 1];
-      const g = nx && document.querySelector(`[data-g="${nx}"]`);
-      if(g) setTimeout(() => g.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' }), 60);
+      S.look[el.dataset.k] = v; render();
+      const d = document.querySelector('.forge'); if(d){ d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); }
       break; }
+    case 'cnext': UI.nameDraft = (document.getElementById('name-in') || {}).value || UI.nameDraft; UI.cstep = Math.min(CSTEPS.length - 1, (UI.cstep || 0) + 1); render(); scrollTo(0, 0); break;
+    case 'cback': UI.nameDraft = (document.getElementById('name-in') || {}).value || UI.nameDraft; UI.cstep = Math.max(0, (UI.cstep || 0) - 1); render(); scrollTo(0, 0); break;
+    case 'cgo': UI.nameDraft = (document.getElementById('name-in') || {}).value || UI.nameDraft; UI.cstep = +v; render(); scrollTo(0, 0); break;
     case 'preset': { const i = document.getElementById('name-in'); if(i){ i.value = v; UI.nameDraft = v; } break; }
-    case 'hatch': { const n = ((document.getElementById('name-in') || {}).value || '').trim() || NAME_PRESETS[Math.floor(Math.random() * NAME_PRESETS.length)]; S.name = n.slice(0, 20); S.hp = S.maxHp = STAGE_HP[0]; openScene('firstWarmth'); break; }
+    case 'hatch': { const n = ((document.getElementById('name-in') || {}).value || '').trim() || NAME_PRESETS[Math.floor(Math.random() * NAME_PRESETS.length)]; S.name = n.slice(0, 20); S.hp = S.maxHp = STAGE_HP[0]; const tf = TEMPER_FX[S.look.temper] || {}; ['hope','dread','wild'].forEach(x => { if(tf[x]) S[x] = clamp((S[x] || 0) + tf[x], 0, 100); }); UI.cstep = 0; openScene('firstWarmth'); break; }
     case 'choose': choose(+el.dataset.i); break;
     case 'page': S.page = (S.page || 0) + 1; render(); if(innerWidth < 960) scrollTo(0, 0); break;
     case 'outnext': navigate(S.out && S.out.go); break;

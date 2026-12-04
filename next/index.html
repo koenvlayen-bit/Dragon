@@ -96,10 +96,10 @@ h1,h2,h3{font-family:var(--f-d);margin:0;letter-spacing:.02em}
 /* creation */
 .create{display:grid;gap:16px;padding-top:14px}
 .create .hero{position:sticky;top:0;z-index:5;margin:0 -14px;padding:6px 0 4px;background:linear-gradient(180deg,var(--void) 82%,transparent);display:flex;justify-content:center}
-.create .hero img{width:auto!important;max-width:100%;height:min(34vh,300px)!important}
-.opt-group{scroll-margin-top:min(36vh,316px)}
-.create .hero img{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,.6))}
-.create .hero::before{content:"";position:absolute;inset:14% 10% 6%;background:radial-gradient(closest-side,rgba(228,104,47,.25),transparent);}
+.create .hero .forge .drg{width:auto;max-width:100%;height:min(32vh,290px)}
+
+
+
 .opt-group{display:grid;gap:8px}
 .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .opt{padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:13px;text-align:center;line-height:1.25}
@@ -226,7 +226,8 @@ h1,h2,h3{font-family:var(--f-d);margin:0;letter-spacing:.02em}
   .vis,.col{display:grid;gap:16px;align-content:start;min-width:0}
   .vis{position:sticky;top:96px}
   .create .hero{position:relative;margin:0;padding:0;background:none}
-  .create .hero img{width:100%!important;height:auto!important}
+  .create .hero .forge .drg{width:100%;height:auto;max-height:62vh;object-fit:contain}
+  .create .hero .forge .detail{width:38%;max-width:240px}
   .opt-group{scroll-margin-top:96px}
   .title,.summary{max-width:560px;margin-inline:auto}
   .me{width:50%}
@@ -280,6 +281,43 @@ canvas.amb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 /* fireside conversations */
 .fireside{display:grid;gap:8px;border:1px solid #3a2a20;border-radius:14px;padding:12px;background:linear-gradient(180deg,rgba(193,72,31,.10),transparent)}
 .fireside .label{color:var(--ember-hi)}
+
+/* ── the hatching ── */
+.create .hero{display:block}
+.forge{position:relative;display:flex;justify-content:center;align-items:flex-end;isolation:isolate}
+.forge::before{content:"";position:absolute;inset:18% 8% 4%;border-radius:50%;background:radial-gradient(closest-side,rgba(228,104,47,.28),transparent);z-index:-1;transition:background .5s}
+.forge.el-shadow::before{background:radial-gradient(closest-side,rgba(130,80,210,.30),transparent)}
+.forge.el-gold::before{background:radial-gradient(closest-side,rgba(240,196,74,.30),transparent)}
+.forge.el-fluid::before{background:radial-gradient(closest-side,rgba(166,212,238,.28),transparent)}
+.forge .drg{position:relative;z-index:0;width:auto;max-width:100%;height:min(32vh,290px);filter:drop-shadow(0 16px 26px rgba(0,0,0,.6));animation:breathe 4.2s ease-in-out infinite;transform-origin:50% 90%}
+.forge canvas.amb{z-index:2}
+.forge.pop .drg{animation:popin .45s ease, breathe 4.2s ease-in-out .45s infinite}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.018)}}
+@keyframes popin{0%{transform:scale(.94);filter:drop-shadow(0 0 0 transparent) brightness(1.6)}100%{transform:scale(1)}}
+.forge .detail{position:absolute;right:2%;bottom:4%;width:42%;max-width:220px;aspect-ratio:1;border-radius:16px;overflow:hidden;border:1px solid rgba(240,196,74,.45);box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:3;animation:detin .5s ease both;background:#000}
+.forge .detail .dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.forge .detail canvas.amb{z-index:2}
+.forge .detail span,.mini span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-family:var(--f-d);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-hi);background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center;z-index:3}
+.tint{position:absolute;inset:0;mix-blend-mode:color;opacity:.55;pointer-events:none;z-index:1}
+@keyframes detin{from{opacity:0;transform:translateY(10px) scale(.92)}to{opacity:1;transform:none}}
+.trio,.mytrio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mini{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000}
+.mini .dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cdots{display:flex;gap:6px}
+.cdots button{width:22px;height:6px;border-radius:3px;border:0;background:var(--line);padding:0}
+.cdots button.past{background:#6a5420}.cdots button.on{background:var(--gold)}
+.kicker-s{font-family:var(--f-d);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ember-hi)}
+.create h2{margin:0;color:var(--gold-hi)}
+.intro-c{margin:0;color:var(--dim);font-style:italic}
+.flav{margin:0;min-height:2.6em;color:var(--parch)}
+.kitline{margin:0;font-size:14px;color:var(--dim)}.kitline b{color:var(--parch)}
+.cnav{display:flex;justify-content:space-between;gap:10px}
+.mydragon{display:grid;gap:4px;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel)}
+.forge.small .drg{height:120px}
+.strikecard{position:absolute;left:3%;top:6%;width:30%;max-width:160px;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid rgba(240,196,74,.5);box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:6;animation:strike 1.1s ease both;pointer-events:none;background:#000}
+.strikecard .dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@keyframes strike{0%{opacity:0;transform:scale(.8) rotate(-4deg)}15%{opacity:1;transform:scale(1.04)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.forge .drg{animation:none}.strikecard,.forge .detail{animation:none}}
 </style></head><body><div id="app"></div><script>
 const SIL = {
   troll: `<svg viewBox="0 0 220 230" class="cs-svg sil"><defs><linearGradient id="trg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4234"/><stop offset=".5" stop-color="#191d16"/><stop offset="1" stop-color="#0b0d0a"/></linearGradient></defs>
@@ -342,6 +380,43 @@ const LOOK_OPTS = {
     { id:'gold', name:'Gold', d:'Hits all + shield' }, { id:'fluid', name:'Steam', d:'Hits all + cleanse' },
   ],
 };
+/* ── The hatching: creation steps ── */
+LOOK_OPTS.temper = [
+  { id:'hungry',  name:'Hunger',    d:'Wild +8, dread +3' },
+  { id:'curious', name:'Curiosity', d:'Hope +5' },
+  { id:'proud',   name:'Pride',     d:'Dread +6' },
+  { id:'lonely',  name:'Loneliness',d:'Hope +3, wild −3' },
+];
+const LOOK_FLAVOUR = {
+  crimson:'Red as a forge. Red as the mother you never met.', obsidian:'Black as the deep rock. You vanish in any shadow.',
+  'storm-grey':'Grey as a winter sky that has decided to fight back.', 'gold-bronze':'Old metal, old fire. You look like treasure.',
+  ram:'Heavy curled horns, made for breaking things.', spike:'A row of spikes. Nobody will grab you by the head.',
+  crown:'A ring of horns like a crown. You look like you were expected.', none:'No horns at all. Smooth, quick, and hard to read.',
+  armored:'Thick plates, overlapping like roof-slates. Arrows slide off.', ridged:'Ridges of bone along your back. Whatever hits you, bleeds.',
+  leathery:'Supple hide, warm wings you can wrap around yourself like a cloak.', strange:'Your scales glow faintly, in patterns nobody has seen for three hundred years.',
+  club:'A knot of bone at the end of your tail, heavy as a hammer.', whip:'Long, thin and fast. It cracks like a coachman\'s whip.',
+  venom:'A curved barb that drips green. It burns where it goes in.', fin:'A broad fin, like a sail. It sweeps whole lines off their feet.',
+  fire:'Plain, honest fire. It burns, and keeps burning.', shadow:'Black flame that eats the light. They cannot see what they cannot see.',
+  gold:'Molten gold. It splashes everyone, and cools on you like armour.', fluid:'Scalding steam. It finds every gap, and washes the frost away.',
+  hungry:'You are hungry. You will always be hungry. The world looks like something to eat.',
+  curious:'You want to know what everything is. Snow. Stars. That noise in the north.',
+  proud:'You are the last dragon. The world should know it, and kneel.',
+  lonely:'The shell is empty. The cave is empty. Somebody should be here, and nobody is.',
+};
+const CSTEPS = [
+  { k:'color',   t:'Your scales',  intro:'The last of the shell slides off you into the hot water. In the steam, for the first time, you see yourself.' },
+  { k:'horns',   t:'Your horns',   intro:'Something itches on your skull. Something is growing there, and it has opinions.' },
+  { k:'hide',    t:'Your hide',    intro:'The cold presses on you from every side. Your body answers it.', kit:'hide' },
+  { k:'tail',    t:'Your tail',    intro:'Behind you, something long and restless lashes in the water. It is yours, apparently.', kit:'tail' },
+  { k:'element', t:'Your breath',  intro:'Deep in your chest, something catches, like a spark in dry grass.', kit:'element' },
+  { k:'temper',  t:'Your first feeling', intro:'You open your eyes properly for the first time. And the very first thing you feel is…' },
+  { k:'name',    t:'Your name',    intro:'Somewhere, three hundred years ago, someone meant to give you a name. Now you will have to choose your own.' },
+];
+/* close-up art per attribute: the old Dragon Saga details, plus new breath paintings (B1–B4) */
+const DETAIL_ART = (k, v) => k === 'element' ? { fire:'B1', shadow:'B2', gold:'B3', fluid:'B4' }[v] : `../art/${k}-${v}.webp`;
+const ELEMENT_FX = { fire:'embers glow', shadow:'smoke glowv', gold:'glint glowy', fluid:'steam glowb' };
+const TEMPER_FX = { hungry:{ wild:8, dread:3 }, curious:{ hope:5 }, proud:{ dread:6 }, lonely:{ hope:3, wild:-3 } };
+
 const NAME_PRESETS = ['Emberwake','Duskfang','Vaelithra','Korrathis','Nyxaria','Aurumis','Skarnoth','Thalassor','Cinderveil','Hearthmaw'];
 
 const STAGES = ['Hatchling','Whelp','Young dragon'];
@@ -452,7 +527,7 @@ const ACH = [
 Object.assign(PEOPLE, { P9:{ name:'Edda', mono:'E' }, P10:{ name:'Ser Aldric', mono:'A' } });
 /* ═══════════ VISUALS: art fallbacks, ambient motion, video ═══════════ */
 // New scene art falls back to the nearest existing painting until it is uploaded
-const ART_FALLBACK = { C01:'A1',C01b:'A1',C02:'A1',C03:'A1',C04:'A8',C05:'A1',C06:'A5',C08:'A5',C09:'A5',C10:'A4',C11:'A4',C12:'A4',C13:'A4',C14:'A8',C15:'A8',C16:'A6',C17:'A7',C18:'A9',C19:'A9',C20:'A9',C21:'A4',C22:'A4',C23:'A7',C24:'A4',C25:'A3',C26:'A3',C27:'A4',C28:'A8',C29:'A8',C30:'A8',C31:'A7', D01:'A8',D03:'A10',D04:'A10',D05:'A10',D06:'A5',D07:'A5',D08:'C17',D09:'C23',D10:'C22',D11:'C08',D12:'A9',D13:'C23',D14:'A4',D15:'A4',D16:'C25',D17:'A7',D18:'A7',D19:'A11',D20:'A7',D21:'A7',D22:'A11',D23:'A11',D24:'C31',D25:'A11',D26:'A15', E01:'A14',E02:'A16',E03:'A14',E04:'A14',E05:'A14',E06:'A14',E07:'A14',E08:'A14',E09:'A14',E10:'A5',E11:'A5',E12:'A5',E13:'A6',E14:'A16',E15:'A15',E16:'A15',E17:'A17',E18:'A13',E19:'A13',E20:'A13',E21:'A16',E22:'A13',E23:'A13',E24:'A15',E25:'A15',E26:'A15',E27:'A15',E28:'A15',E29:'A14',E30:'A13',E31:'A15',E32:'A15' ,C32:'A5',C33:'C12',C34:'C12',C35:'C16',C36:'C16',C37:'C16',C38:'C18',C39:'C19',C40:'C19',C41:'A4',C42:'A4',D27:'D03',D28:'D03',D29:'D08',D30:'D09',D31:'D12',D32:'A3',D33:'A3',D34:'A11',D35:'A11',E33:'E07',E34:'E18',C43:'C03',C44:'C19',C45:'C19',C46:'A4',C47:'C14',C48:'C28',C49:'C12',C50:'C28',C51:'A3',C52:'C15',D36:'D01',D37:'D13',D38:'D07',D39:'D10',D40:'D20',D41:'D22',D42:'D22',D43:'C52',D44:'D10',D45:'C16',D46:'C51',D47:'D22' };
+const ART_FALLBACK = { C01:'A1',C01b:'A1',C02:'A1',C03:'A1',C04:'A8',C05:'A1',C06:'A5',C08:'A5',C09:'A5',C10:'A4',C11:'A4',C12:'A4',C13:'A4',C14:'A8',C15:'A8',C16:'A6',C17:'A7',C18:'A9',C19:'A9',C20:'A9',C21:'A4',C22:'A4',C23:'A7',C24:'A4',C25:'A3',C26:'A3',C27:'A4',C28:'A8',C29:'A8',C30:'A8',C31:'A7', D01:'A8',D03:'A10',D04:'A10',D05:'A10',D06:'A5',D07:'A5',D08:'C17',D09:'C23',D10:'C22',D11:'C08',D12:'A9',D13:'C23',D14:'A4',D15:'A4',D16:'C25',D17:'A7',D18:'A7',D19:'A11',D20:'A7',D21:'A7',D22:'A11',D23:'A11',D24:'C31',D25:'A11',D26:'A15', E01:'A14',E02:'A16',E03:'A14',E04:'A14',E05:'A14',E06:'A14',E07:'A14',E08:'A14',E09:'A14',E10:'A5',E11:'A5',E12:'A5',E13:'A6',E14:'A16',E15:'A15',E16:'A15',E17:'A17',E18:'A13',E19:'A13',E20:'A13',E21:'A16',E22:'A13',E23:'A13',E24:'A15',E25:'A15',E26:'A15',E27:'A15',E28:'A15',E29:'A14',E30:'A13',E31:'A15',E32:'A15' ,C32:'A5',C33:'C12',C34:'C12',C35:'C16',C36:'C16',C37:'C16',C38:'C18',C39:'C19',C40:'C19',C41:'A4',C42:'A4',D27:'D03',D28:'D03',D29:'D08',D30:'D09',D31:'D12',D32:'A3',D33:'A3',D34:'A11',D35:'A11',E33:'E07',E34:'E18',B1:'C02',B2:'C17',B3:'E16',B4:'C05',C43:'C03',C44:'C19',C45:'C19',C46:'A4',C47:'C14',C48:'C28',C49:'C12',C50:'C28',C51:'A3',C52:'C15',D36:'D01',D37:'D13',D38:'D07',D39:'D10',D40:'D20',D41:'D22',D42:'D22',D43:'C52',D44:'D10',D45:'C16',D46:'C51',D47:'D22' };
 // Codes that have a looping video clip (art/<code>.mp4)
 const ART_VIDEO = new Set(['C01','C01b','C12','C15','C31','D04']);
 // Ambient motion per painting
@@ -494,12 +569,14 @@ function startAmbient(){
       if(k === 'ash'){ p.y = init ? p.y : -5; p.r = Math.random() * 1.6 + .8; p.vy = Math.random() * .3 + .12; p.vx = Math.random() * .4 - .2; p.a = Math.random() * .4 + .25; }
       if(k === 'embers' || k === 'fire'){ p.y = init ? p.y : H + 5; p.r = Math.random() * 1.6 + .5; p.vy = -(Math.random() * .7 + .3) * (k === 'fire' ? 1.8 : 1); p.vx = Math.random() * .4 - .2; p.a = Math.random() * .6 + .4; if(k === 'fire') p.x = W * (.3 + Math.random() * .4); }
       if(k === 'steam' || k === 'mist'){ p.y = init ? p.y : H + 20; p.r = Math.random() * 30 + 20; p.vy = -(Math.random() * .25 + .08) * (k === 'mist' ? .3 : 1); p.vx = Math.random() * .2 - .1; p.a = Math.random() * .06 + .03; if(k === 'mist') p.y = init ? H * (.5 + Math.random() * .5) : H + 20; }
+      if(k === 'smoke'){ p.y = init ? p.y : H + 20; p.r = Math.random() * 26 + 14; p.vy = -(Math.random() * .3 + .1); p.vx = Math.random() * .3 - .15; p.a = Math.random() * .1 + .06; }
+      if(k === 'glint'){ p.r = Math.random() * 1.4 + .5; p.vy = -(Math.random() * .15 + .02); p.vx = Math.random() * .1 - .05; p.a = Math.random() * .6 + .4; p.tw = Math.random() * 3 + 2; }
       if(k === 'dust'){ p.r = Math.random() * 1.2 + .4; p.vy = Math.random() * .1 - .05; p.vx = Math.random() * .16 + .04; p.a = Math.random() * .3 + .15; }
       return p;
     };
-    const count = { snow:60, ash:40, embers:28, fire:60, steam:10, mist:8, dust:30 };
-    kinds.forEach(k => { if(k === 'glow') return; for(let i = 0; i < (count[k] || 0); i++) P.push(spawn(k, true)); });
-    return { x, W, H, P, spawn, glow: kinds.includes('glow') || kinds.includes('fire'), fire: kinds.includes('fire'), host: h };
+    const count = { snow:60, ash:40, embers:28, fire:60, steam:10, mist:8, dust:30, smoke:12, glint:34 };
+    kinds.forEach(k => { if(k.startsWith('glow')) return; for(let i = 0; i < (count[k] || 0); i++) P.push(spawn(k, true)); });
+    const gk = kinds.find(k => k.startsWith('glow')); return { x, W, H, P, spawn, glow: !!gk || kinds.includes('fire'), gcol: { glowv:'150,90,230', glowy:'255,205,90', glowb:'190,225,255' }[gk] || '255,150,60', fire: kinds.includes('fire'), host: h };
   });
   let t0 = performance.now();
   const tick = (now) => {
@@ -512,17 +589,18 @@ function startAmbient(){
       if(L.glow){
         const fl = L.fire ? .55 + Math.sin(tt * 9) * .08 + Math.sin(tt * 23) * .05 : .25 + Math.sin(tt * 1.6) * .08;
         const g = x.createRadialGradient(W / 2, H * (L.fire ? .7 : .75), 0, W / 2, H * .7, W * (L.fire ? .55 : .6));
-        g.addColorStop(0, `rgba(255,150,60,${fl * .5})`); g.addColorStop(1, 'rgba(255,120,40,0)');
+        g.addColorStop(0, `rgba(${L.gcol},${fl * .5})`); g.addColorStop(1, `rgba(${L.gcol},0)`);
         x.fillStyle = g; x.fillRect(0, 0, W, H);
       }
       P.forEach((p, i) => {
         p.t += .02; p.x += p.vx + Math.sin(p.t) * (p.k === 'snow' || p.k === 'ash' ? .25 : .15); p.y += p.vy;
-        if(p.k === 'steam' || p.k === 'mist'){
-          const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); g.addColorStop(0, `rgba(230,240,248,${p.a})`); g.addColorStop(1, 'rgba(230,240,248,0)');
+        if(p.k === 'steam' || p.k === 'mist' || p.k === 'smoke'){
+          const c = p.k === 'smoke' ? '70,40,110' : '230,240,248';
+          const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); g.addColorStop(0, `rgba(${c},${p.a})`); g.addColorStop(1, `rgba(${c},0)`);
           x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
         } else {
-          const col = p.k === 'snow' ? '240,248,255' : p.k === 'ash' ? '170,165,160' : p.k === 'dust' ? '255,220,150' : `255,${120 + (p.r * 40 | 0)},60`;
-          const fade = (p.k === 'embers' || p.k === 'fire') ? Math.max(0, Math.min(1, p.y / (H * .7))) : 1;
+          const col = p.k === 'snow' ? '240,248,255' : p.k === 'ash' ? '170,165,160' : p.k === 'dust' ? '255,220,150' : p.k === 'glint' ? '255,228,140' : `255,${120 + (p.r * 40 | 0)},60`;
+          const fade = (p.k === 'embers' || p.k === 'fire') ? Math.max(0, Math.min(1, p.y / (H * .7))) : p.k === 'glint' ? Math.max(0, Math.sin(p.t * p.tw)) : 1;
           x.fillStyle = `rgba(${col},${p.a * fade})`; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
         }
         if(p.y < -40 || p.y > H + 40 || p.x < -40 || p.x > W + 40) P[i] = L.spawn(p.k, false);
@@ -554,7 +632,7 @@ const META_KEY = 'eh-warmth-meta-v1';
 function freshState(){
   return {
     v:1, screen:'title', name:null,
-    look:{ color:'crimson', horns:'ram', hide:'armored', tail:'club', element:'fire' },
+    look:{ color:'crimson', horns:'ram', hide:'armored', tail:'club', element:'fire', temper:'curious' },
     stage:0, hp:50, maxHp:50, gold:0, hope:10, dread:0, wild:0,
     season:0, flights:3, flags:{}, places:{ kettle:'frozen', ashby:'frozen', hollin:'frozen' },
     upgrades:{ vents:0, pool:0, forge:0 }, done:{}, hunted:-1,
@@ -737,6 +815,7 @@ firstWarmth: { place:'The Spring', title:'Water, Running',
   pages:[
     { bg:'C02', text: (s) => [
       'You crawl to the mouth of the cave on legs that do not yet agree with each other. Outside, the whole world is white and silent and dead.',
+      LOOK_FLAVOUR[s.look.temper || 'curious'],
       `You open your jaws for the first time, mostly to complain, and a thread of ${BREATH_WORD[s.look.element]} comes out. It is thin as a candle and twice as surprised.`,
       'Where it touches, the snow goes soft. An icicle drips. Then another. Then, behind you, a sound no one in Emberveld has heard in living memory: water, running.',
     ] },
@@ -2289,7 +2368,7 @@ async function playerAct(id){
     case 'claw': { const d = hit(B, t, (5 + S.upgrades.forge * 3) * P - chillPen); B.log = `You rake ${t.name} for ${d}.`; anim('claw', t); break; }
     case 'breath': {
       const soak = me.st.soak ? .5 : 1, el = S.look.element;
-      anim('breath', el === 'gold' || el === 'fluid' ? null : t);
+      anim('breath', el === 'gold' || el === 'fluid' ? null : t); flashDetail('element');
       if(el === 'fire'){ const d = hit(B, t, 9 * P * soak - chillPen, { breath:true }); if(t.hp > 0) t.st.burn = (t.st.burn || 0) + 3; B.log = `Dragonfire! ${d} damage, and ${t.name} burns.`; }
       if(el === 'shadow'){ const d = hit(B, t, 8 * P * soak - chillPen, { breath:true }); if(t.hp > 0) t.st.blind = 2; B.log = `Black flame: ${d} damage. ${t.name} can barely see.`; }
       if(el === 'gold'){ let tot = 0; alive(B).forEach(f => tot += hit(B, f, 5 * P * soak - chillPen, { breath:true })); me.st.block = (me.st.block || 0) + 6; B.log = `Molten gold washes over everything: ${tot} damage, and it cools on your scales as armour.`; }
@@ -2298,14 +2377,14 @@ async function playerAct(id){
       break; }
     case 'tail': {
       const tb = S.upgrades.forge * 2;
-      anim('claw', t);
+      anim('claw', t); flashDetail('tail');
       if(S.look.tail === 'club'){ const d = hit(B, t, (6 + tb) * P - chillPen); if(t.hp > 0 && !t.st.stunImmune && !t.tags.includes('boss') && !t.tags.includes('construct')){ t.st.stun = 1; B.log = `Your tail club lands: ${d}. ${t.name} is stunned.`; } else B.log = `Your tail club lands: ${d}.${t.tags.includes('boss') ? ' Too big to stun.' : ''}`; }
       if(S.look.tail === 'whip'){ let d = 0; for(let k = 0; k < 3; k++) d += hit(B, t, (3 + tb / 2) * P - chillPen / 2); B.log = `Three lashes: ${d} damage.`; }
       if(S.look.tail === 'venom'){ const d = hit(B, t, (3 + tb) * P); if(t.hp > 0) t.st.poison = (t.st.poison || 0) + 4; B.log = `The barb sinks in: ${d}, and poison.`; }
       if(S.look.tail === 'fin'){ let tot = 0; alive(B).forEach(f => tot += hit(B, f, (4 + tb) * P - chillPen)); me.st.evade = 1; B.log = `You sweep the field: ${tot} damage. You will dodge the next blow.`; }
       break; }
     case 'guard': {
-      const h = S.look.hide;
+      const h = S.look.hide; flashDetail('hide');
       me.st.block = (me.st.block || 0) + (h === 'armored' ? 12 : 7);
       if(h === 'ridged') me.st.thorns = 4;
       if(h === 'leathery') me.st.heatNext = 2;
@@ -2449,21 +2528,41 @@ function vTitle(){
   </div>`;
 }
 
+/* ── The dragon, composed: body, breath aura, and close-ups of hide, tail and breath ── */
+function swatch(L){ return (LOOK_OPTS.color.find(o => o.id === L.color) || {}).sw || '#888'; }
+function detailImg(k, v, L, cls){
+  const src = DETAIL_ART(k, v);
+  const tint = k === 'element' ? '' : `<i class="tint" style="background:${swatch(L)}"></i>`;
+  const img = k === 'element' ? artImg(src, cls) : `<img class="${cls}" src="${src}" alt="">`;
+  return img + tint;
+}
+function dragonForge(L, focus, small){
+  const opt = (k) => (LOOK_OPTS[k].find(o => o.id === L[k]) || {}).name;
+  const det = focus ? `<div class="detail key-${focus}" data-fx="${focus === 'element' ? ELEMENT_FX[L.element] : ''}">${detailImg(focus, L[focus], L, 'dimg kb')}<span>${esc(opt(focus))}</span></div>` : '';
+  const trio = small || UI.cstep !== CSTEPS.length - 1 ? '' : (!focus ? `<div class="trio">${['hide','tail','element'].map(k => `<div class="mini">${detailImg(k, L[k], L, 'dimg')}<span>${esc(opt(k))}</span></div>`).join('')}</div>` : '');
+  return `<div class="forge ${small ? 'small' : ''} el-${L.element}" data-fx="${ELEMENT_FX[L.element]}"><img class="drg" src="${ART.dragon(L, small)}" alt="">${det}</div>${trio}`;
+}
 function vCreate(){
-  const L = S.look, O = LOOK_OPTS;
-  const grp = (key, label, render) => `<div class="opt-group" data-g="${key}"><div class="label">${label}</div><div class="opts">${O[key].map(o => `<button class="opt ${L[key] === o.id ? 'on' : ''}" data-a="look" data-k="${key}" data-v="${o.id}">${render(o)}</button>`).join('')}</div></div>`;
+  const L = S.look, O = LOOK_OPTS, i = Math.max(0, Math.min(UI.cstep || 0, CSTEPS.length - 1)), st = CSTEPS[i], k = st.k;
+  const dots = `<div class="cdots">${CSTEPS.map((c, j) => `<button class="${j === i ? 'on' : j < i ? 'past' : ''}" data-a="cgo" data-v="${j}" aria-label="${esc(c.t)}"></button>`).join('')}</div>`;
+  let body;
+  if(k === 'name'){
+    body = `<div class="kit"><div><b>${BREATH[L.element].name}</b>${BREATH[L.element].d}</div><div><b>${TAIL[L.tail].name}</b>${TAIL[L.tail].d}</div><div><b>${GUARD[L.hide].name}</b>${GUARD[L.hide].d}</div><div><b>${esc(O.temper.find(o => o.id === L.temper).name)}</b>${esc(O.temper.find(o => o.id === L.temper).d)}</div></div>
+    <input id="name-in" class="name-in" maxlength="20" placeholder="Your dragon's name" value="${esc(UI.nameDraft || '')}" autocomplete="off">
+    <div class="presets">${NAME_PRESETS.map(n => `<button data-a="preset" data-v="${n}">${n}</button>`).join('')}</div>`;
+  } else {
+    const kitLine = st.kit === 'hide' ? `<b>${GUARD[L.hide].name}</b> · ${GUARD[L.hide].d}` : st.kit === 'tail' ? `<b>${TAIL[L.tail].name}</b> · ${TAIL[L.tail].d}` : st.kit === 'element' ? `<b>${BREATH[L.element].name}</b> · ${BREATH[L.element].d}` : '';
+    body = `<div class="opts">${O[k].map(o => `<button class="opt ${L[k] === o.id ? 'on' : ''}" data-a="look" data-k="${k}" data-v="${o.id}">${k === 'color' ? `<div class="sw" style="background:${o.sw}"></div>` : ''}${o.name}${o.d && k !== 'color' ? `<small>${o.d}</small>` : ''}</button>`).join('')}</div>
+    <p class="flav" id="flav">${esc(LOOK_FLAVOUR[L[k]] || '')}</p>${kitLine ? `<p class="kitline">${kitLine}</p>` : ''}`;
+  }
   return `<div class="create fade-in">
-    <div class="vis"><h2 style="color:var(--gold-hi);text-align:center;margin-top:8px">What hatches?</h2>
-    <div class="hero"><img src="${ART.dragon(L)}" alt=""></div></div><div class="col">
-    ${grp('color', 'Scales', o => `<div class="sw" style="background:${o.sw}"></div>${o.name}`)}
-    ${grp('horns', 'Horns', o => o.name)}
-    ${grp('hide', 'Hide · your guard', o => `${o.name}<small>${o.d}</small>`)}
-    ${grp('tail', 'Tail · your strike', o => `${o.name}<small>${o.d}</small>`)}
-    ${grp('element', 'Breath', o => `${o.name}<small>${o.d}</small>`)}
-    <div class="kit"><div><b>${BREATH[L.element].name}</b>${BREATH[L.element].d}</div><div><b>${TAIL[L.tail].name}</b>${TAIL[L.tail].d}</div><div><b>${GUARD[L.hide].name}</b>${GUARD[L.hide].d}</div><div><b>Claw · Roar</b>Always yours</div></div>
-    <div class="opt-group" data-g="name"><div class="label">Name</div><input id="name-in" class="name-in" maxlength="20" placeholder="Your dragon's name" value="${esc(UI.nameDraft || '')}" autocomplete="off"></div>
-    <div class="presets">${NAME_PRESETS.map(n => `<button data-a="preset" data-v="${n}">${n}</button>`).join('')}</div>
-    <button class="btn primary" data-a="hatch">Hatch</button>
+    <div class="vis"><div class="hero">${dragonForge(L, st.kit || null)}</div></div><div class="col">
+    ${dots}
+    <div class="kicker-s">The hatching · ${i + 1} of ${CSTEPS.length}</div>
+    <h2>${esc(st.t)}</h2>
+    <p class="intro-c">${esc(st.intro)}</p>
+    ${body}
+    <div class="cnav">${i ? '<button class="btn ghost" data-a="cback">Back</button>' : '<span></span>'}${k === 'name' ? '<button class="btn primary" data-a="hatch">Hatch</button>' : '<button class="btn primary" data-a="cnext">Next</button>'}</div>
   </div></div>`;
 }
 
@@ -2604,6 +2703,7 @@ function vLair(){
     <div class="vis">${plate(ch3 ? 'A16' : 'A3', null, ch3 ? 'The Hollow Crown' : 'Your lair')}
     <div class="hoardbox"><div class="big g"><div class="label">Hoard</div><div class="n">◆ ${S.gold}</div></div>${ch3 ? `<div class="big w"><div class="label">Memories</div><div class="n">✧ ${S.c3.perks.length}</div></div>` : `<div class="big w"><div class="label">Warmth range</div><div class="n">☀ ${glowLevel()}</div></div>`}</div></div><div class="col">
     ${ch3 ? (S.c3.perks.length ? `<div class="stack">${S.c3.perks.map(k => `<div class="ach"><b>${PERKS[k].t}</b><span class="muted small">${PERKS[k].d}</span></div>`).join('')}</div>` : '<p class="muted small" style="margin:0">Reclaim dragon gold from the Ledger\'s vaults and listen to it. Each hoard gives back one ancestral memory.</p>') : '<p class="muted small" style="margin:0">Every 12 gold in your hoard pushes your warmth one step further (up to 16). Upgrades cost gold, but their warmth is permanent.</p>'}
+    <div class="mydragon">${dragonForge(S.look, null, true)}<div class="mytrio">${['hide','tail','element'].map(k => `<div class="mini">${detailImg(k, S.look[k], S.look, 'dimg')}<span>${esc({ hide:GUARD, tail:TAIL, element:BREATH }[k][S.look[k]].name)}</span></div>`).join('')}</div></div>
     ${(S.chapter || 1) <= 2 ? talkList() : ''}
     ${UPGRADES.filter(u => !(ch3 && u.id === 'vents')).map(u => {
       const lvl = S.upgrades[u.id], maxed = lvl >= u.max, cost = u.cost[lvl], ok = !maxed && S.gold >= cost && (!u.req || u.req(S));
@@ -2751,6 +2851,11 @@ function fx(type, target, text){
   f.style.left = (r.left + r.width / 2 + (Math.random() * 30 - 15)) + 'px'; f.style.top = (r.top + r.height * .3 + scrollY) + 'px'; f.style.position = 'absolute';
   document.body.appendChild(f); setTimeout(() => f.remove(), 950);
 }
+function flashDetail(k){
+  const d = document.createElement('div'); d.className = 'strikecard key-' + k;
+  d.innerHTML = detailImg(k, S.look[k], S.look, 'dimg');
+  setTimeout(() => { const arena = document.getElementById('arena'); if(arena){ arena.appendChild(d); setTimeout(() => d.remove(), 1100); } }, 0);
+}
 function anim(kind, target){
   if(kind === 'breath') beam(target);
   const arena = document.getElementById('arena'); if(!arena) return;
@@ -2771,7 +2876,7 @@ function openScene(id){ const sc0 = SCENES[id]; if(sc0 && sc0.card && !S.done['c
   S.scene = id; S.out = null; S.page = 0; S.talk = []; S.asked = {}; S.ovr = null; S.screen = 'scene'; render(); scrollTo(0, 0); }
 function navigate(go){
   if(!go || go === 'map') return goMap();
-  if(go === 'create'){ S.screen = 'create'; render(); return scrollTo(0, 0); }
+  if(go === 'create'){ S.screen = 'create'; UI.cstep = 0; render(); return scrollTo(0, 0); }
   if(go === 'end'){ if(!S.chapterDone){ S.chapterDone = true; META.runs++; saveMeta(); } S.screen = 'end'; render(); return scrollTo(0, 0); }
   if(go === 'lair'){ S.screen = 'lair'; return render(); }
   if(SCENES[go]) return openScene(go);
@@ -2822,13 +2927,14 @@ document.addEventListener('click', (e) => {
     case 'title': S.screen = 'title'; render(); break;
     case 'feats': UI.feats = !UI.feats; render(); break;
     case 'look': {
-      S.look[el.dataset.k] = v; UI.nameDraft = (document.getElementById('name-in') || {}).value || UI.nameDraft; render();
-      const order = ['color','horns','hide','tail','element','name'], nx = order[order.indexOf(el.dataset.k) + 1];
-      const g = nx && document.querySelector(`[data-g="${nx}"]`);
-      if(g) setTimeout(() => g.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start' }), 60);
+      S.look[el.dataset.k] = v; render();
+      const d = document.querySelector('.forge'); if(d){ d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); }
       break; }
+    case 'cnext': UI.nameDraft = (document.getElementById('name-in') || {}).value || UI.nameDraft; UI.cstep = Math.min(CSTEPS.length - 1, (UI.cstep || 0) + 1); render(); scrollTo(0, 0); break;
+    case 'cback': UI.nameDraft = (document.getElementById('name-in') || {}).value || UI.nameDraft; UI.cstep = Math.max(0, (UI.cstep || 0) - 1); render(); scrollTo(0, 0); break;
+    case 'cgo': UI.nameDraft = (document.getElementById('name-in') || {}).value || UI.nameDraft; UI.cstep = +v; render(); scrollTo(0, 0); break;
     case 'preset': { const i = document.getElementById('name-in'); if(i){ i.value = v; UI.nameDraft = v; } break; }
-    case 'hatch': { const n = ((document.getElementById('name-in') || {}).value || '').trim() || NAME_PRESETS[Math.floor(Math.random() * NAME_PRESETS.length)]; S.name = n.slice(0, 20); S.hp = S.maxHp = STAGE_HP[0]; openScene('firstWarmth'); break; }
+    case 'hatch': { const n = ((document.getElementById('name-in') || {}).value || '').trim() || NAME_PRESETS[Math.floor(Math.random() * NAME_PRESETS.length)]; S.name = n.slice(0, 20); S.hp = S.maxHp = STAGE_HP[0]; const tf = TEMPER_FX[S.look.temper] || {}; ['hope','dread','wild'].forEach(x => { if(tf[x]) S[x] = clamp((S[x] || 0) + tf[x], 0, 100); }); UI.cstep = 0; openScene('firstWarmth'); break; }
     case 'choose': choose(+el.dataset.i); break;
     case 'page': S.page = (S.page || 0) + 1; render(); if(innerWidth < 960) scrollTo(0, 0); break;
     case 'outnext': navigate(S.out && S.out.go); break;

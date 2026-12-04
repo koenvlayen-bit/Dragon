@@ -42,8 +42,9 @@ with sync_playwright() as p:
             pg.click('[data-a=outnext]'); pg.wait_for_timeout(40)
         elif scr=='create':
             if shots: shot('01_create')
-            for key in ['color','horns','hide','tail','element']:
+            for key in ['color','horns','hide','tail','element','temper']:
                 opts=pg.locator(f'[data-a=look][data-k={key}]'); opts.nth(rnd.randrange(opts.count())).click(); pg.wait_for_timeout(30)
+                pg.click('[data-a=cnext]'); pg.wait_for_timeout(30)
             pg.fill('#name-in','Testwing'); pg.click('[data-a=hatch]'); pg.wait_for_timeout(80)
         elif scr=='card':
             if shots and ('card_'+str(st['season'])) not in seen: seen.add('card_'+str(st['season'])); shot('card_%d_%d'%(pg.evaluate("S.chapter||1"),st['season']))

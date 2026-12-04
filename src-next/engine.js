@@ -5,7 +5,7 @@ const META_KEY = 'eh-warmth-meta-v1';
 function freshState(){
   return {
     v:1, screen:'title', name:null,
-    look:{ color:'crimson', horns:'ram', hide:'armored', tail:'club', element:'fire' },
+    look:{ color:'crimson', horns:'ram', hide:'armored', tail:'club', element:'fire', temper:'curious' },
     stage:0, hp:50, maxHp:50, gold:0, hope:10, dread:0, wild:0,
     season:0, flights:3, flags:{}, places:{ kettle:'frozen', ashby:'frozen', hollin:'frozen' },
     upgrades:{ vents:0, pool:0, forge:0 }, done:{}, hunted:-1,

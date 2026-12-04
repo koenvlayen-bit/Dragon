@@ -1,6 +1,6 @@
 /* ═══════════ VISUALS: art fallbacks, ambient motion, video ═══════════ */
 // New scene art falls back to the nearest existing painting until it is uploaded
-const ART_FALLBACK = { C01:'A1',C01b:'A1',C02:'A1',C03:'A1',C04:'A8',C05:'A1',C06:'A5',C08:'A5',C09:'A5',C10:'A4',C11:'A4',C12:'A4',C13:'A4',C14:'A8',C15:'A8',C16:'A6',C17:'A7',C18:'A9',C19:'A9',C20:'A9',C21:'A4',C22:'A4',C23:'A7',C24:'A4',C25:'A3',C26:'A3',C27:'A4',C28:'A8',C29:'A8',C30:'A8',C31:'A7', D01:'A8',D03:'A10',D04:'A10',D05:'A10',D06:'A5',D07:'A5',D08:'C17',D09:'C23',D10:'C22',D11:'C08',D12:'A9',D13:'C23',D14:'A4',D15:'A4',D16:'C25',D17:'A7',D18:'A7',D19:'A11',D20:'A7',D21:'A7',D22:'A11',D23:'A11',D24:'C31',D25:'A11',D26:'A15', E01:'A14',E02:'A16',E03:'A14',E04:'A14',E05:'A14',E06:'A14',E07:'A14',E08:'A14',E09:'A14',E10:'A5',E11:'A5',E12:'A5',E13:'A6',E14:'A16',E15:'A15',E16:'A15',E17:'A17',E18:'A13',E19:'A13',E20:'A13',E21:'A16',E22:'A13',E23:'A13',E24:'A15',E25:'A15',E26:'A15',E27:'A15',E28:'A15',E29:'A14',E30:'A13',E31:'A15',E32:'A15' ,C32:'A5',C33:'C12',C34:'C12',C35:'C16',C36:'C16',C37:'C16',C38:'C18',C39:'C19',C40:'C19',C41:'A4',C42:'A4',D27:'D03',D28:'D03',D29:'D08',D30:'D09',D31:'D12',D32:'A3',D33:'A3',D34:'A11',D35:'A11',E33:'E07',E34:'E18',C43:'C03',C44:'C19',C45:'C19',C46:'A4',C47:'C14',C48:'C28',C49:'C12',C50:'C28',C51:'A3',C52:'C15',D36:'D01',D37:'D13',D38:'D07',D39:'D10',D40:'D20',D41:'D22',D42:'D22',D43:'C52',D44:'D10',D45:'C16',D46:'C51',D47:'D22' };
+const ART_FALLBACK = { C01:'A1',C01b:'A1',C02:'A1',C03:'A1',C04:'A8',C05:'A1',C06:'A5',C08:'A5',C09:'A5',C10:'A4',C11:'A4',C12:'A4',C13:'A4',C14:'A8',C15:'A8',C16:'A6',C17:'A7',C18:'A9',C19:'A9',C20:'A9',C21:'A4',C22:'A4',C23:'A7',C24:'A4',C25:'A3',C26:'A3',C27:'A4',C28:'A8',C29:'A8',C30:'A8',C31:'A7', D01:'A8',D03:'A10',D04:'A10',D05:'A10',D06:'A5',D07:'A5',D08:'C17',D09:'C23',D10:'C22',D11:'C08',D12:'A9',D13:'C23',D14:'A4',D15:'A4',D16:'C25',D17:'A7',D18:'A7',D19:'A11',D20:'A7',D21:'A7',D22:'A11',D23:'A11',D24:'C31',D25:'A11',D26:'A15', E01:'A14',E02:'A16',E03:'A14',E04:'A14',E05:'A14',E06:'A14',E07:'A14',E08:'A14',E09:'A14',E10:'A5',E11:'A5',E12:'A5',E13:'A6',E14:'A16',E15:'A15',E16:'A15',E17:'A17',E18:'A13',E19:'A13',E20:'A13',E21:'A16',E22:'A13',E23:'A13',E24:'A15',E25:'A15',E26:'A15',E27:'A15',E28:'A15',E29:'A14',E30:'A13',E31:'A15',E32:'A15' ,C32:'A5',C33:'C12',C34:'C12',C35:'C16',C36:'C16',C37:'C16',C38:'C18',C39:'C19',C40:'C19',C41:'A4',C42:'A4',D27:'D03',D28:'D03',D29:'D08',D30:'D09',D31:'D12',D32:'A3',D33:'A3',D34:'A11',D35:'A11',E33:'E07',E34:'E18',B1:'C02',B2:'C17',B3:'E16',B4:'C05',C43:'C03',C44:'C19',C45:'C19',C46:'A4',C47:'C14',C48:'C28',C49:'C12',C50:'C28',C51:'A3',C52:'C15',D36:'D01',D37:'D13',D38:'D07',D39:'D10',D40:'D20',D41:'D22',D42:'D22',D43:'C52',D44:'D10',D45:'C16',D46:'C51',D47:'D22' };
 // Codes that have a looping video clip (art/<code>.mp4)
 const ART_VIDEO = new Set(['C01','C01b','C12','C15','C31','D04']);
 // Ambient motion per painting
@@ -42,12 +42,14 @@ function startAmbient(){
       if(k === 'ash'){ p.y = init ? p.y : -5; p.r = Math.random() * 1.6 + .8; p.vy = Math.random() * .3 + .12; p.vx = Math.random() * .4 - .2; p.a = Math.random() * .4 + .25; }
       if(k === 'embers' || k === 'fire'){ p.y = init ? p.y : H + 5; p.r = Math.random() * 1.6 + .5; p.vy = -(Math.random() * .7 + .3) * (k === 'fire' ? 1.8 : 1); p.vx = Math.random() * .4 - .2; p.a = Math.random() * .6 + .4; if(k === 'fire') p.x = W * (.3 + Math.random() * .4); }
       if(k === 'steam' || k === 'mist'){ p.y = init ? p.y : H + 20; p.r = Math.random() * 30 + 20; p.vy = -(Math.random() * .25 + .08) * (k === 'mist' ? .3 : 1); p.vx = Math.random() * .2 - .1; p.a = Math.random() * .06 + .03; if(k === 'mist') p.y = init ? H * (.5 + Math.random() * .5) : H + 20; }
+      if(k === 'smoke'){ p.y = init ? p.y : H + 20; p.r = Math.random() * 26 + 14; p.vy = -(Math.random() * .3 + .1); p.vx = Math.random() * .3 - .15; p.a = Math.random() * .1 + .06; }
+      if(k === 'glint'){ p.r = Math.random() * 1.4 + .5; p.vy = -(Math.random() * .15 + .02); p.vx = Math.random() * .1 - .05; p.a = Math.random() * .6 + .4; p.tw = Math.random() * 3 + 2; }
       if(k === 'dust'){ p.r = Math.random() * 1.2 + .4; p.vy = Math.random() * .1 - .05; p.vx = Math.random() * .16 + .04; p.a = Math.random() * .3 + .15; }
       return p;
     };
-    const count = { snow:60, ash:40, embers:28, fire:60, steam:10, mist:8, dust:30 };
-    kinds.forEach(k => { if(k === 'glow') return; for(let i = 0; i < (count[k] || 0); i++) P.push(spawn(k, true)); });
-    return { x, W, H, P, spawn, glow: kinds.includes('glow') || kinds.includes('fire'), fire: kinds.includes('fire'), host: h };
+    const count = { snow:60, ash:40, embers:28, fire:60, steam:10, mist:8, dust:30, smoke:12, glint:34 };
+    kinds.forEach(k => { if(k.startsWith('glow')) return; for(let i = 0; i < (count[k] || 0); i++) P.push(spawn(k, true)); });
+    const gk = kinds.find(k => k.startsWith('glow')); return { x, W, H, P, spawn, glow: !!gk || kinds.includes('fire'), gcol: { glowv:'150,90,230', glowy:'255,205,90', glowb:'190,225,255' }[gk] || '255,150,60', fire: kinds.includes('fire'), host: h };
   });
   let t0 = performance.now();
   const tick = (now) => {
@@ -60,17 +62,18 @@ function startAmbient(){
       if(L.glow){
         const fl = L.fire ? .55 + Math.sin(tt * 9) * .08 + Math.sin(tt * 23) * .05 : .25 + Math.sin(tt * 1.6) * .08;
         const g = x.createRadialGradient(W / 2, H * (L.fire ? .7 : .75), 0, W / 2, H * .7, W * (L.fire ? .55 : .6));
-        g.addColorStop(0, `rgba(255,150,60,${fl * .5})`); g.addColorStop(1, 'rgba(255,120,40,0)');
+        g.addColorStop(0, `rgba(${L.gcol},${fl * .5})`); g.addColorStop(1, `rgba(${L.gcol},0)`);
         x.fillStyle = g; x.fillRect(0, 0, W, H);
       }
       P.forEach((p, i) => {
         p.t += .02; p.x += p.vx + Math.sin(p.t) * (p.k === 'snow' || p.k === 'ash' ? .25 : .15); p.y += p.vy;
-        if(p.k === 'steam' || p.k === 'mist'){
-          const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); g.addColorStop(0, `rgba(230,240,248,${p.a})`); g.addColorStop(1, 'rgba(230,240,248,0)');
+        if(p.k === 'steam' || p.k === 'mist' || p.k === 'smoke'){
+          const c = p.k === 'smoke' ? '70,40,110' : '230,240,248';
+          const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); g.addColorStop(0, `rgba(${c},${p.a})`); g.addColorStop(1, `rgba(${c},0)`);
           x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
         } else {
-          const col = p.k === 'snow' ? '240,248,255' : p.k === 'ash' ? '170,165,160' : p.k === 'dust' ? '255,220,150' : `255,${120 + (p.r * 40 | 0)},60`;
-          const fade = (p.k === 'embers' || p.k === 'fire') ? Math.max(0, Math.min(1, p.y / (H * .7))) : 1;
+          const col = p.k === 'snow' ? '240,248,255' : p.k === 'ash' ? '170,165,160' : p.k === 'dust' ? '255,220,150' : p.k === 'glint' ? '255,228,140' : `255,${120 + (p.r * 40 | 0)},60`;
+          const fade = (p.k === 'embers' || p.k === 'fire') ? Math.max(0, Math.min(1, p.y / (H * .7))) : p.k === 'glint' ? Math.max(0, Math.sin(p.t * p.tw)) : 1;
           x.fillStyle = `rgba(${col},${p.a * fade})`; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill();
         }
         if(p.y < -40 || p.y > H + 40 || p.x < -40 || p.x > W + 40) P[i] = L.spawn(p.k, false);
