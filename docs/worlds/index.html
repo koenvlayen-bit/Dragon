@@ -1,0 +1,826 @@
+<title>Werelden van Eternal Hoard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<style>
+/* Layout: one long dark scroll, like turning the pages of the game itself.
+   Each world is its own "chapter" with its own accent light, map and dragon. */
+:root{
+  color-scheme: dark;
+  --void:#0c0a10; --panel:#17121c; --panel-hi:#211a29; --line:#2e2434;
+  --ember:#e4682f; --gold:#c9a227; --gold-hi:#f0c44a;
+  --parchment:#ece3d3; --dim:#a89e8c; --faint:#6f6574;
+  --w1:#dcae3f; --w1-deep:#241c0d; --w1-ink:#3a2e14;
+  --w2:#a6d4ee; --w2-deep:#0d1820; --w2-ink:#1c3140;
+  --w3:#d47a95; --w3-deep:#1f1119; --w3-ink:#3a1d2b;
+  --f-display:'Cinzel','Trajan Pro',Georgia,serif;
+  --f-body:'Spectral',Georgia,'Times New Roman',serif;
+  --step--1:.84rem; --step-0:1.04rem; --step-1:1.25rem; --step-2:1.6rem; --step-3:2.2rem; --step-4:clamp(2.3rem,6vw,3.6rem);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--void);color:var(--parchment);font-family:var(--f-body);font-size:var(--step-0);line-height:1.62;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:rgba(12,10,16,.92)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance;letter-spacing:.02em}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;border-radius:4px}
+
+/* ── nav ── */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:rgba(12,10,16,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:14px;padding-block:10px}
+.brand{font-family:var(--f-display);font-weight:700;color:var(--gold-hi);font-size:.95rem;letter-spacing:.06em;white-space:nowrap}
+.nav ul{list-style:none;display:flex;gap:6px;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a{display:block;text-decoration:none;font-family:var(--f-display);font-size:.78rem;letter-spacing:.12em;padding:7px 11px;border-radius:999px;color:var(--dim);border:1px solid transparent;white-space:nowrap}
+.nav a:hover{color:var(--parchment)}
+.nav a.on{color:var(--parchment);border-color:var(--line);background:var(--panel)}
+.nav a[data-w="1"].on{border-color:color-mix(in srgb,var(--w1) 50%,transparent);color:var(--w1)}
+.nav a[data-w="2"].on{border-color:color-mix(in srgb,var(--w2) 50%,transparent);color:var(--w2)}
+.nav a[data-w="3"].on{border-color:color-mix(in srgb,var(--w3) 50%,transparent);color:var(--w3)}
+
+/* ── hero ── */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(120% 90% at 50% 110%,rgba(228,104,47,.22),transparent 60%),var(--void)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;padding-block:56px 44px;display:grid;gap:26px}
+.eyebrow{font-family:var(--f-display);font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ember)}
+.hero h1{font-size:var(--step-4);font-weight:900;line-height:1.04;background:linear-gradient(180deg,#ffe7a0,#c9a227 62%,#7d5a12);-webkit-background-clip:text;background-clip:text;color:transparent;max-width:15ch}
+.hero .lede{max-width:62ch;color:var(--dim);font-size:var(--step-1);line-height:1.5}
+.hero .lede b{color:var(--parchment);font-weight:500}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.pick{display:grid;gap:6px;align-content:start;text-decoration:none;padding:16px 16px 18px;border-radius:14px;background:linear-gradient(180deg,var(--deep),var(--panel));border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.pick:hover{border-color:var(--acc);transform:translateY(-2px)}
+.pick .num{font-family:var(--f-display);font-weight:900;font-size:1.5rem;color:var(--acc);line-height:1}
+.pick .nm{font-family:var(--f-display);font-weight:700;font-size:1.05rem;letter-spacing:.03em}
+.pick .hk{font-style:italic;color:var(--dim);font-size:.98rem;line-height:1.4}
+.w1{--acc:var(--w1);--deep:var(--w1-deep);--ink:var(--w1-ink)}
+.w2{--acc:var(--w2);--deep:var(--w2-deep);--ink:var(--w2-ink)}
+.w3{--acc:var(--w3);--deep:var(--w3-deep);--ink:var(--w3-ink)}
+
+/* ── keep / drop ── */
+.keep{padding-block:44px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
+.keep h2{font-size:var(--step-1);color:var(--gold-hi);margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:.92rem;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--parchment)}
+.chip.x{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(228,104,47,.7)}
+.keep p.note{color:var(--dim);font-size:.95rem;margin-top:12px;max-width:52ch}
+
+/* ── world chapter ── */
+.world{position:relative;border-top:1px solid var(--line);background:radial-gradient(90% 60% at 85% 0%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 65%),linear-gradient(180deg,var(--deep),var(--void) 520px)}
+.world > .wrap{padding-block:64px 72px;display:grid;gap:44px}
+.w-head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center}
+.w-num{font-family:var(--f-display);font-weight:900;color:var(--acc);font-size:.9rem;letter-spacing:.3em}
+.w-head h2{font-size:var(--step-3);line-height:1.08;margin-top:8px}
+.w-head .en{font-family:var(--f-display);font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-top:8px}
+.hook{font-size:var(--step-2);font-style:italic;line-height:1.3;color:var(--acc);margin-top:22px;max-width:24ch}
+.w-art{position:relative;aspect-ratio:1000/780;max-width:100%}
+.w-art::before{content:"";position:absolute;inset:8% 6% 4%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 38%,transparent),transparent);filter:blur(10px)}
+.w-art img{position:relative;width:100%;height:auto;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+.w2 .w-art img{filter:drop-shadow(0 18px 30px rgba(0,0,0,.6)) saturate(1.08)}
+.w-art .cap{position:absolute;right:0;bottom:-4px;font-size:.78rem;color:var(--faint);font-style:italic}
+
+.premise{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.premise .txt{display:grid;gap:14px;max-width:62ch}
+.premise .txt p:first-child::first-letter{font-family:var(--f-display);font-weight:900;float:left;font-size:3.2rem;line-height:.9;padding:4px 10px 0 0;color:var(--acc)}
+.hoard{border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 10%,var(--panel)),var(--panel));border-radius:16px;padding:20px 22px;display:grid;gap:8px}
+.hoard h3{font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+.hoard p{font-size:1rem}
+.hoard .is{font-family:var(--f-display);font-size:1.3rem;color:var(--parchment)}
+
+.label{font-family:var(--f-display);font-size:.8rem;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.label::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 45%,transparent),transparent)}
+
+.map{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--deep)}
+.map-scroll{overflow-x:auto}
+.map svg{display:block;width:100%;min-width:560px;height:auto}
+.map figcaption{padding:12px 16px;font-size:.9rem;color:var(--dim);border-top:1px solid var(--line);background:var(--panel)}
+.map text{font-family:var(--f-body)}
+
+.factions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fac{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:6px;align-content:start}
+.fac h4{font-size:1.02rem;color:var(--parchment)}
+.fac p{color:var(--dim);font-size:.97rem}
+
+.cast{display:grid;gap:0;border-top:1px solid var(--line)}
+.cast div{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;padding:13px 0;border-bottom:1px solid var(--line)}
+.cast dt{font-family:var(--f-display);font-weight:700;font-size:.95rem;color:var(--parchment);letter-spacing:.03em}
+.cast dd{margin:0;color:var(--dim);font-size:.98rem}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.meters{display:grid;gap:12px}
+.meter{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:start}
+.meter b{font-family:var(--f-display);font-weight:700;font-size:.9rem;letter-spacing:.06em;color:var(--acc);padding-top:2px}
+.meter span{color:var(--dim);font-size:.97rem}
+.bar{grid-column:1/-1;height:5px;border-radius:5px;background:var(--line);position:relative;overflow:hidden;margin-top:-6px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 40%,transparent),var(--acc))}
+.plays{display:grid;gap:12px}
+.play{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px}
+.play b{font-family:var(--f-display);font-weight:700;font-size:.9rem;letter-spacing:.06em;color:var(--parchment);padding-top:2px}
+.play span{color:var(--dim);font-size:.97rem}
+
+.elements{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.el{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);display:grid;gap:4px}
+.el b{font-family:var(--f-display);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}
+.el.fire b{color:#e4682f}.el.shadow b{color:#9a8fb0}.el.gold b{color:#f0c44a}.el.fluid b{color:#6ab7ff}
+.el span{font-size:.93rem;color:var(--dim);line-height:1.45}
+
+.scene{position:relative;border-radius:16px;padding:26px 28px 24px;background:linear-gradient(180deg,#120e15,#0e0b11);border:1px solid var(--line);box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.scene .tag{font-family:var(--f-display);font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+.scene p{font-size:1.12rem;line-height:1.7;max-width:64ch;color:var(--parchment)}
+.scene p::first-letter{font-family:var(--f-display);font-weight:900;font-size:2.6rem;float:left;line-height:.9;padding:5px 8px 0 0;color:var(--gold-hi)}
+.scene .say{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.scene .say span{font-size:.9rem;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--dim)}
+
+.verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.vd{border-radius:14px;padding:16px 18px;border:1px solid var(--line);background:var(--panel);display:grid;gap:6px;align-content:start}
+.vd h4{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+.vd p{font-size:.97rem;color:var(--dim)}
+.vd.tone p{font-family:var(--f-display);font-size:1rem;color:var(--parchment);letter-spacing:.03em}
+
+/* ── compare ── */
+.compare{border-top:1px solid var(--line)}
+.compare .wrap{padding-block:64px;display:grid;gap:22px}
+.compare h2,.advice h2,.next h2{font-size:var(--step-3);color:var(--gold-hi)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.97rem}
+th,td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+thead th{font-family:var(--f-display);font-size:.85rem;letter-spacing:.12em;background:var(--panel);border-bottom:1px solid var(--line)}
+thead th.c1{color:var(--w1)} thead th.c2{color:var(--w2)} thead th.c3{color:var(--w3)}
+tbody th{font-family:var(--f-display);font-weight:500;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);width:150px}
+td{color:var(--parchment)}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-right:8px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.f{background:var(--gold-hi)}
+
+/* ── advice ── */
+.advice{border-top:1px solid var(--line);background:radial-gradient(80% 70% at 15% 0%,rgba(166,212,238,.10),transparent 60%),radial-gradient(60% 60% at 90% 100%,rgba(228,104,47,.14),transparent 60%),var(--void)}
+.advice .wrap{padding-block:64px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:start}
+.advice .pickline{font-size:var(--step-2);font-style:italic;color:var(--w2);margin-top:12px}
+.advice ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.advice li{padding-left:22px;position:relative;color:var(--parchment)}
+.advice li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:var(--ember)}
+.side{display:grid;gap:12px}
+.side .box{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel);display:grid;gap:6px}
+.side .box h4{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-hi)}
+.side .box p{color:var(--dim);font-size:.97rem}
+
+/* ── next ── */
+.next{border-top:1px solid var(--line)}
+.next .wrap{padding-block:56px 80px;display:grid;gap:22px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:s}
+.steps li{counter-increment:s;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);display:grid;gap:6px;align-content:start}
+.steps li::before{content:counter(s);font-family:var(--f-display);font-weight:900;font-size:1.4rem;color:var(--ember);line-height:1}
+.steps b{font-family:var(--f-display);font-size:.95rem;letter-spacing:.03em}
+.steps span{color:var(--dim);font-size:.93rem}
+.ask{font-size:var(--step-1);color:var(--parchment);max-width:60ch}
+.ask em{color:var(--gold-hi)}
+footer{color:var(--faint);font-size:.85rem;padding-block:0 40px}
+
+@media (max-width: 900px){
+  .keep,.premise,.two,.advice .wrap{grid-template-columns:minmax(0,1fr)}
+  .elements{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 680px){
+  .picks,.factions,.verdict{grid-template-columns:minmax(0,1fr)}
+  .w-head{grid-template-columns:minmax(0,1fr)}
+  .w-art{max-width:420px}
+  .cast div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .meter,.play{grid-template-columns:minmax(0,1fr);gap:2px}
+  .bar{margin-top:4px}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .brand{display:none}
+  .nav ul{margin-left:0}
+  .scene{padding:20px 18px}
+  .world > .wrap{padding-block:48px 56px;gap:36px}
+}
+</style>
+
+<!-- shared map symbols -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mtn" viewBox="0 0 40 26"><path d="M1 25 L15 5 L21 13 L26 7 L39 25 Z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M15 5 L18 10 L15 9 L12 12 Z" fill="currentColor" fill-opacity=".7"/></symbol>
+    <symbol id="peak" viewBox="0 0 40 30"><path d="M1 29 L20 2 L39 29 Z" fill="currentColor" fill-opacity=".26" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M20 2 L25 10 L20 8 L15 11 Z" fill="currentColor" fill-opacity=".8"/></symbol>
+    <symbol id="town" viewBox="0 0 14 14"><path d="M2 13 V6 L7 2 L12 6 V13 Z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+    <symbol id="vault" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+    <symbol id="tower" viewBox="0 0 12 18"><path d="M3 17 V6 L6 1 L9 6 V17 Z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+    <symbol id="lair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e4682f" fill-opacity=".18" stroke="#e4682f" stroke-width="1.4"/><path d="M12 5 C14 9 17 10 17 14 A5 5 0 0 1 7 14 C7 11 9 10 9 8 C10 9 11 10 11 11 C11.5 9 12 7 12 5 Z" fill="#f0a060"/></symbol>
+    <symbol id="crown" viewBox="0 0 20 16"><path d="M2 14 L3 4 L7.5 8 L10 2 L12.5 8 L17 4 L18 14 Z" fill="currentColor" fill-opacity=".3" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<nav class="nav" aria-label="Werelden">
+  <div class="wrap">
+    <span class="brand">Eternal Hoard</span>
+    <ul>
+      <li><a href="#wereld-1" data-w="1">I · Goud</a></li>
+      <li><a href="#wereld-2" data-w="2">II · Winter</a></li>
+      <li><a href="#wereld-3" data-w="3">III · Verdrag</a></li>
+      <li><a href="#vergelijking">Vergelijking</a></li>
+      <li><a href="#advies">Advies</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="eyebrow">Eternal Hoard · wereldbouw</div>
+    <h1>Waar ontwaakt je draak?</h1>
+    <p class="lede">Drie eigen werelden voor de grote versie van de game. Elke wereld geeft een ander antwoord op dezelfde vraag: <b>waarom doet jouw schat ertoe?</b> Alle drie houden ze je draak, je cast en je eindes, en alle drie laten ze de meters en de verhaalboog achter die op <i>Choice of the Dragon</i> lijken. Kies er één, of meng.</p>
+    <div class="picks">
+      <a class="pick w1" href="#wereld-1"><span class="num">I</span><span class="nm">Het Gestolen Goud</span><span class="hk">Elke munt in het rijk was ooit van een draak.</span></a>
+      <a class="pick w2" href="#wereld-2"><span class="num">II</span><span class="nm">De Lange Winter</span><span class="hk">Waar jij slaapt, smelt de sneeuw.</span></a>
+      <a class="pick w3" href="#wereld-3"><span class="num">III</span><span class="nm">Het Verdrag</span><span class="hk">Elke honderd jaar sturen de koningen een kind de berg op.</span></a>
+    </div>
+  </div>
+</header>
+
+<section class="wrap keep" aria-label="Wat blijft en wat verdwijnt">
+  <div>
+    <h2>Blijft in elke wereld</h2>
+    <div class="chips">
+      <span class="chip">Het ei en je draak kiezen</span>
+      <span class="chip">Kleur, huid, hoorns en staart</span>
+      <span class="chip">De geschilderde draken</span>
+      <span class="chip">Cutscenes bij gevechten</span>
+      <span class="chip">Vexar, je broer en rivaal</span>
+      <span class="chip">Mirelle</span>
+      <span class="chip">Aurelia</span>
+      <span class="chip">Old Gnash en Snikkit</span>
+      <span class="chip">The Grinder</span>
+      <span class="chip">Prestaties en meerdere eindes</span>
+      <span class="chip">Speelbaar op je gsm, ook offline</span>
+    </div>
+  </div>
+  <div>
+    <h2>Verdwijnt</h2>
+    <div class="chips">
+      <span class="chip x">Brutaliteit / Finesse</span>
+      <span class="chip x">Eer / Sluwheid</span>
+      <span class="chip x">Minachting / Nieuwsgierigheid</span>
+      <span class="chip x">Prinses, ridders, tovenares, keizerrijk</span>
+    </div>
+    <p class="note">Elke wereld krijgt eigen meters en een eigen verhaalboog. De personages blijven, maar hun rol verandert.</p>
+  </div>
+</section>
+
+<!-- ═════════════ WORLD I ═════════════ -->
+<section class="world w1" id="wereld-1">
+  <div class="wrap">
+    <div class="w-head">
+      <div>
+        <div class="w-num">WERELD I</div>
+        <h2>Het Gestolen Goud</h2>
+        <div class="en">In de game: The Gilded Debt</div>
+        <p class="hook">Elke munt in het rijk was ooit van een draak.</p>
+      </div>
+      <div class="w-art"><img src="art/d-gold-bronze-crown.webp" alt="Geschilderde goudbronzen draak met kroonhoorns" width="1000" height="780" loading="lazy"><span class="cap">goud-brons, kroonhoorns</span></div>
+    </div>
+
+    <div class="premise">
+      <div class="txt">
+        <p>Driehonderd jaar geleden joeg het Grootboek de draken uit Veyrmark. Hun schatten werden opengebroken en tot kronen geslagen. De hele economie draait sindsdien op gestolen drakengoud, van de loonzak van een knecht tot de kroon van de koning.</p>
+        <p>Drakengoud vergeet niets. Elke munt zoemt zacht in de buurt van haar eigen soort. Op de dag dat jij uitkomt, wordt elke munt in Veyrmark één graad warmer. In een marmeren hal kijkt een vrouw met inkt aan haar vingers op van haar boeken.</p>
+      </div>
+      <aside class="hoard">
+        <h3>Je schat is</h3>
+        <div class="is">je erfenis</div>
+        <p>Elke munt die je terughaalt, draagt een stukje mee van de draak van wie ze was: een herinnering, een oude naam, een vergeten kunst. Hoe meer je terughaalt, hoe beter je weet wat draken ooit waren en wie hen verkocht heeft. <i>Eternal Hoard</i> betekent hier: de som van elke schat die ooit gestolen werd.</p>
+      </aside>
+    </div>
+
+    <figure class="map" style="margin:0">
+      <div class="map-scroll">
+      <svg viewBox="0 0 640 400" role="img" aria-label="Kaart van Veyrmark met handelsroutes, kluizen en jouw hol in de bergen" style="color:#dcae3f">
+        <defs>
+          <radialGradient id="g1" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#2a2110"/><stop offset="1" stop-color="#141009"/></radialGradient>
+          <pattern id="sea1" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 4 Q3.5 1 7 4 T14 4" fill="none" stroke="#dcae3f" stroke-opacity=".14" stroke-width="1"/></pattern>
+        </defs>
+        <rect width="640" height="400" fill="#100c07"/>
+        <rect width="640" height="400" fill="url(#sea1)"/>
+        <path d="M28 40 C120 18 240 30 330 22 C430 14 540 30 612 52 C628 120 606 190 618 250 C600 300 560 330 520 372 C420 386 300 380 210 384 C130 386 60 370 30 330 C14 260 34 200 20 140 C16 100 22 64 28 40 Z" fill="url(#g1)" stroke="#dcae3f" stroke-opacity=".55" stroke-width="1.5"/>
+        <!-- mountains NW -->
+        <g color="#cdb27a">
+          <use href="#mtn" x="58" y="70" width="46" height="30"/><use href="#mtn" x="96" y="56" width="52" height="34"/><use href="#mtn" x="140" y="66" width="48" height="31"/>
+          <use href="#mtn" x="76" y="98" width="44" height="28"/><use href="#mtn" x="180" y="80" width="44" height="28"/><use href="#mtn" x="218" y="96" width="40" height="26"/>
+          <use href="#mtn" x="120" y="104" width="42" height="27"/>
+        </g>
+        <!-- routes -->
+        <g fill="none" stroke="#dcae3f" stroke-width="1.6" stroke-dasharray="5 5" stroke-opacity=".75">
+          <path d="M214 266 C280 250 360 236 432 226"/>
+          <path d="M448 232 C480 268 506 296 526 318"/>
+          <path d="M436 236 C410 280 386 310 368 334"/>
+          <path d="M216 272 C270 300 320 324 360 338"/>
+          <path d="M446 218 C490 190 530 168 556 150"/>
+          <path d="M214 262 C230 220 262 180 292 160"/>
+        </g>
+        <!-- places -->
+        <use href="#lair" x="142" y="124" width="24" height="24"/>
+        <text x="172" y="141" fill="#f0a060" font-size="13" font-style="italic">Jouw hol</text>
+        <text x="72" y="52" fill="#cdb27a" font-size="11" letter-spacing="2.5">DE DIEPE SCHACHT</text>
+        <text x="62" y="160" fill="#cdb27a" font-size="11" font-style="italic" fill-opacity=".85">goblinmijnen</text>
+
+        <g color="#dcae3f">
+          <use href="#crown" x="428" y="208" width="22" height="18"/>
+          <use href="#vault" x="452" y="226" width="14" height="14"/>
+          <use href="#town" x="206" y="258" width="14" height="14"/>
+          <use href="#vault" x="186" y="270" width="13" height="13"/>
+          <use href="#town" x="520" y="312" width="14" height="14"/>
+          <use href="#town" x="358" y="330" width="14" height="14"/>
+          <use href="#vault" x="552" y="138" width="14" height="14"/>
+        </g>
+        <text x="440" y="200" fill="#f3d98c" font-size="15" text-anchor="middle" font-weight="600">Ledgerhall</text>
+        <text x="472" y="252" fill="#cdb27a" font-size="11" font-style="italic">hoofdkluis · Vexar</text>
+        <text x="200" y="300" fill="#ecdcb8" font-size="13" text-anchor="middle">Tarrow</text>
+        <text x="200" y="314" fill="#cdb27a" font-size="11" font-style="italic" text-anchor="middle">munthuis</text>
+        <text x="527" y="344" fill="#ecdcb8" font-size="13" text-anchor="middle">Saltbridge</text>
+        <text x="365" y="362" fill="#ecdcb8" font-size="13" text-anchor="middle">Greywater</text>
+        <text x="559" y="128" fill="#ecdcb8" font-size="13" text-anchor="middle">Huis Aurel</text>
+        <text x="575" y="168" fill="#cdb27a" font-size="11" font-style="italic" text-anchor="middle">bruidsschat</text>
+
+        <g color="#cdb27a"><use href="#mtn" x="276" y="140" width="30" height="20"/></g>
+        <text x="318" y="155" fill="#cdb27a" font-size="11" font-style="italic">trollenpas · The Grinder</text>
+
+        <g color="#b9a7d6"><use href="#tower" x="66" y="270" width="12" height="18"/></g>
+        <text x="86" y="286" fill="#c9bce2" font-size="12" font-style="italic">Mirelles toren</text>
+
+        <text x="610" y="390" fill="#dcae3f" fill-opacity=".5" font-size="11" letter-spacing="3" text-anchor="end">ZOUTZEE</text>
+        <text x="596" y="82" fill="#dcae3f" font-size="16" letter-spacing="5" text-anchor="end" font-weight="600">VEYRMARK</text>
+        <!-- legend -->
+        <g transform="translate(36 352)">
+          <line x1="0" y1="6" x2="26" y2="6" stroke="#dcae3f" stroke-dasharray="5 5" stroke-width="1.6"/>
+          <text x="34" y="10" fill="#cdb27a" font-size="11">handelsroute</text>
+          <g color="#dcae3f"><use href="#vault" x="114" y="0" width="12" height="12"/></g>
+          <text x="132" y="10" fill="#cdb27a" font-size="11">kluis</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>Karavanen rijden elke beurt verder over de routes. Elke kluis is een overval met eigen bewakers, en hoe meer goud je uit Ledgerhall trekt, hoe nerveuzer het hele rijk wordt.</figcaption>
+    </figure>
+
+    <div>
+      <div class="label">Facties</div>
+      <div class="factions">
+        <div class="fac"><h4>Het Grootboek</h4><p>Bank en kerk in één. Ze bidden in getallen en vechten met muntridders in vergulde harnassen. Opperkeurmeester Oriel Vance weet precies wat jij waard bent.</p></div>
+        <div class="fac"><h4>De Karavaanhuizen</h4><p>Handelsfamilies die het goud over de wegen sturen. Omkoopbaar en praktisch: ze betalen je liever bescherming dan dat ze een karavaan verliezen.</p></div>
+        <div class="fac"><h4>De Diepe Schacht</h4><p>Goblinmijnwerkers die het goud al eeuwen horen zingen. Ze weten waar elke kluis ligt. Old Gnash leidt ze, Snikkit kan tellen.</p></div>
+        <div class="fac"><h4>De dorpen</h4><p>Haal je te veel goud uit omloop, dan stijgt de broodprijs. De gewone mensen beslissen of je een bevrijder bent of een hongersnood.</p></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Je cast in deze wereld</div>
+      <dl class="cast" style="margin:0">
+        <div><dt>Vexar</dt><dd>Kwam eerst uit en verkocht zich aan het Grootboek. Hij bewaakt hun hoofdkluis met een gouden halsband om. Een rivaal met een contract.</dd></div>
+        <div><dt>Mirelle</dt><dd>Was ooit keurmeester van het Grootboek en hoorde als eerste de munten fluisteren. Ze werd verbannen omdat ze het hardop zei. Zij leert je naar goud te luisteren.</dd></div>
+        <div><dt>Aurelia</dt><dd>Erfgename van het rijkste huis. Haar bruidsschat is een kluis vol goud van jouw moeder, en ze heeft geen zin om uitgehuwelijkt te worden.</dd></div>
+        <div><dt>Old Gnash &amp; Snikkit</dt><dd>Je gidsen naar elke kluis. Snikkit wordt je schatbewaarder, en de prestatie <i>Fiscal Responsibility</i> krijgt een hele verhaallijn.</dd></div>
+        <div><dt>The Grinder</dt><dd>Een trol die het Grootboek inhuurde om de bergpas te bewaken. Betaald per opgegeten indringer.</dd></div>
+      </dl>
+    </div>
+
+    <div class="two">
+      <div>
+        <div class="label">Je meters</div>
+        <div class="meters">
+          <div class="meter"><b>Herinnering</b><span>Hoeveel van je afkomst je hebt teruggehaald. Ontgrendelt vaardigheden en oude verhalen.</span><div class="bar"><i style="width:35%"></i></div></div>
+          <div class="meter"><b>Hebzucht</b><span>Hoe stevig je het goud vasthoudt. Hoog maakt je sterk, maar de wereld wordt armer en vijandiger.</span><div class="bar"><i style="width:62%"></i></div></div>
+          <div class="meter"><b>Aanzien</b><span>Grootboek, handelshuizen, goblins en dorpen hebben elk hun eigen mening over jou.</span><div class="bar"><i style="width:48%"></i></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="label">Hoe het speelt</div>
+        <div class="plays">
+          <div class="play"><b>Kaart</b><span>Handelsroutes en kluizen over heel Veyrmark, met karavanen die elke beurt verder rijden.</span></div>
+          <div class="play"><b>Overvallen</b><span>Kies een karavaan, kluis of schatkamer en pak het aan met list, geweld of een deal.</span></div>
+          <div class="play"><b>Gevechten</b><span>Muntridders, kluisgolems en uiteindelijk Vexar. Goud dat je draagt is pantser, goud dat je uitgeeft is kracht.</span></div>
+          <div class="play"><b>Het hol</b><span>Een kluis die je uitbouwt, met een Hal der Herinneringen waar teruggehaalde munten nieuwe vaardigheden worden.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Jouw element in deze wereld</div>
+      <div class="elements">
+        <div class="el fire"><b>Vuur</b><span>Smelt buitgemaakte munten om tot wapens.</span></div>
+        <div class="el shadow"><b>Schaduw</b><span>Sluipt kluizen binnen zonder dat een slot het merkt.</span></div>
+        <div class="el gold"><b>Goud</b><span>Hoort munten van mijlen ver. Elke kluis staat op je kaart.</span></div>
+        <div class="el fluid"><b>Vloeibaar</b><span>Volgt het goud langs rivieren en riolen.</span></div>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="tag">Openingsscène · zo zou het in de game klinken</div>
+      <p>The first thing you hear is not your mother. It is the gold. A thin, high singing from every direction at once, from coins in purses and coffers and crowns a hundred miles away, all of them humming one word you do not yet know is your name. Somewhere in a marble hall, a woman with ink-stained fingers looks up from her ledger, and frowns.</p>
+      <div class="say"><span>Follow the singing</span><span>Stay hidden and listen</span><span>Sing back</span></div>
+    </div>
+
+    <div class="verdict">
+      <div class="vd tone"><h4>Toon</h4><p>Sluw · geestig · overvallen met een donker randje</p></div>
+      <div class="vd"><h4>Sterk</h4><p>Past perfect bij de naam en bij de humor die er nu al in zit.</p></div>
+      <div class="vd"><h4>Risico</h4><p>Een economie die reageert, vraagt veel fijnstellen voor ze echt leuk speelt.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ WORLD II ═════════════ -->
+<section class="world w2" id="wereld-2">
+  <div class="wrap">
+    <div class="w-head">
+      <div>
+        <div class="w-num">WERELD II</div>
+        <h2>De Lange Winter</h2>
+        <div class="en">In de game: The Last Warmth</div>
+        <p class="hook">Waar jij slaapt, smelt de sneeuw.</p>
+      </div>
+      <div class="w-art"><img src="art/d-crimson-ram.webp" alt="Geschilderde karmozijnrode draak met ramshoorns" width="1000" height="780" loading="lazy"><span class="cap">karmozijn, ramshoorns</span></div>
+    </div>
+
+    <div class="premise">
+      <div class="txt">
+        <p>Draken waren de haard van de wereld. Hun vuur hield de bergen warm, de rivieren stromend en de seizoenen in beweging. Driehonderd jaar geleden verdronken de Blussers de laatste draken, overtuigd dat vuur zonde was. Sindsdien wordt de winter elk jaar langer. De zomer duurt nog zes weken.</p>
+        <p>Jij komt uit het laatste ei, verborgen in een hete bron. Waar je rust, trekt de vorst zich terug. De helft van de wereld wil je doden voor je groot bent. De andere helft wil dat je nooit meer vertrekt.</p>
+      </div>
+      <aside class="hoard">
+        <h3>Je schat is</h3>
+        <div class="is">je haard</div>
+        <p>Drakengoud houdt warmte vast en blijft honderd jaar warm in je hand. Je schat is letterlijk het vuur van je gebied: hoe groter hij wordt, hoe verder de dooi reikt. <i>Eternal Hoard</i> betekent hier: een vuur dat nooit uitgaat.</p>
+      </aside>
+    </div>
+
+    <figure class="map" style="margin:0">
+      <div class="map-scroll">
+      <svg viewBox="0 0 640 400" role="img" aria-label="Kaart van Emberveld, bevroren, met een ontdooid gebied rond jouw bron" style="color:#a6d4ee">
+        <defs>
+          <radialGradient id="g2" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#16242f"/><stop offset="1" stop-color="#0a1218"/></radialGradient>
+          <radialGradient id="thaw" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e4682f" stop-opacity=".42"/><stop offset=".55" stop-color="#6f8f3a" stop-opacity=".22"/><stop offset="1" stop-color="#6f8f3a" stop-opacity="0"/></radialGradient>
+          <radialGradient id="ember-s" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e4682f" stop-opacity=".55"/><stop offset="1" stop-color="#e4682f" stop-opacity="0"/></radialGradient>
+          <pattern id="frost" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#dff1ff" fill-opacity=".22"/><circle cx="15" cy="12" r=".8" fill="#dff1ff" fill-opacity=".18"/><circle cx="9" cy="18" r=".7" fill="#dff1ff" fill-opacity=".15"/><path d="M18 3 l2 2 M20 3 l-2 2" stroke="#dff1ff" stroke-opacity=".16" stroke-width=".7"/></pattern>
+        </defs>
+        <rect width="640" height="400" fill="url(#g2)"/>
+        <rect width="640" height="400" fill="url(#frost)"/>
+        <circle cx="300" cy="262" r="132" fill="url(#thaw)"/>
+        <circle cx="300" cy="262" r="118" fill="none" stroke="#e4682f" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2 6"/>
+        <!-- mountains -->
+        <g color="#b9d8ea">
+          <use href="#peak" x="150" y="118" width="46" height="34"/><use href="#peak" x="190" y="104" width="52" height="38"/><use href="#peak" x="236" y="122" width="44" height="32"/>
+          <use href="#peak" x="330" y="120" width="46" height="33"/><use href="#peak" x="372" y="104" width="52" height="38"/><use href="#peak" x="420" y="120" width="46" height="33"/>
+        </g>
+        <!-- volcano -->
+        <path d="M266 238 L292 198 L308 198 L334 238 Z" fill="#3a2a24" stroke="#e4682f" stroke-opacity=".8" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M296 198 C298 188 304 186 302 176 M304 198 C308 190 312 188 310 180" stroke="#e4682f" stroke-opacity=".6" stroke-width="1.3" fill="none"/>
+        <!-- river: frozen upstream, flowing in the thaw -->
+        <path d="M300 156 C280 176 262 190 250 206" fill="none" stroke="#e8f4ff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 4"/>
+        <path d="M250 206 C232 232 240 270 262 300 C282 326 330 340 352 364" fill="none" stroke="#5fb0e8" stroke-width="2.6"/>
+        <path d="M352 364 C362 376 370 388 376 400" fill="none" stroke="#e8f4ff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 4"/>
+        <!-- lair -->
+        <use href="#lair" x="288" y="244" width="24" height="24"/>
+        <text x="300" y="286" fill="#f0a060" font-size="13" font-style="italic" text-anchor="middle">Jouw bron</text>
+        <text x="340" y="206" fill="#f0a060" font-size="10" letter-spacing="1.5" fill-opacity=".85">SLAPENDE VULKAAN</text>
+        <text x="340" y="222" fill="#cfe7f5" font-size="11" font-style="italic">warren onder de berg</text>
+        <!-- places -->
+        <g color="#cfe7f5">
+          <use href="#tower" x="150" y="40" width="14" height="20"/>
+          <use href="#crown" x="548" y="186" width="22" height="18"/>
+          <use href="#town" x="226" y="310" width="14" height="14"/>
+          <use href="#town" x="420" y="318" width="14" height="14"/>
+          <use href="#town" x="104" y="196" width="14" height="14"/>
+          <use href="#town" x="500" y="292" width="14" height="14"/>
+        </g>
+        <text x="172" y="56" fill="#e3f2fb" font-size="14" font-weight="600">Grijze Burcht</text>
+        <text x="172" y="71" fill="#a6d4ee" font-size="11" font-style="italic">De Blussers</text>
+        <text x="559" y="222" fill="#e3f2fb" font-size="13" text-anchor="middle">Vorsthoven</text>
+        <text x="559" y="236" fill="#a6d4ee" font-size="11" font-style="italic" text-anchor="middle">De Vorstheren</text>
+        <text x="233" y="340" fill="#f3e6d0" font-size="13" text-anchor="middle">Kettle</text>
+        <text x="233" y="353" fill="#c9d98f" font-size="10" font-style="italic" text-anchor="middle">ontdooid</text>
+        <text x="427" y="348" fill="#e3f2fb" font-size="13" text-anchor="middle">Ashby</text>
+        <text x="427" y="361" fill="#c9d98f" font-size="10" font-style="italic" text-anchor="middle">aan de rand</text>
+        <text x="111" y="226" fill="#e3f2fb" font-size="13" text-anchor="middle">Hollin</text>
+        <text x="111" y="239" fill="#a6d4ee" font-size="10" font-style="italic" text-anchor="middle">bevroren</text>
+        <text x="507" y="322" fill="#e3f2fb" font-size="13" text-anchor="middle">Rime</text>
+        <text x="507" y="335" fill="#a6d4ee" font-size="10" font-style="italic" text-anchor="middle">bevroren</text>
+        <circle cx="74" cy="330" r="18" fill="url(#ember-s)"/>
+        <g color="#b9a7d6"><use href="#town" x="67" y="322" width="14" height="14"/></g>
+        <text x="74" y="362" fill="#c9bce2" font-size="12" font-style="italic" text-anchor="middle">Mirelles hut</text>
+        <text x="612" y="30" fill="#a6d4ee" font-size="16" letter-spacing="5" text-anchor="end" font-weight="600">EMBERVELD</text>
+        <text x="612" y="46" fill="#a6d4ee" fill-opacity=".6" font-size="10" letter-spacing="1.5" text-anchor="end" font-style="italic">waar al driehonderd jaar niets brandt</text>
+        <!-- legend -->
+        <g transform="translate(470 360)">
+          <circle cx="7" cy="6" r="7" fill="#e4682f" fill-opacity=".4"/>
+          <text x="20" y="10" fill="#cfe7f5" font-size="11">ontdooid</text>
+          <rect x="80" y="0" width="13" height="12" fill="url(#frost)" stroke="#a6d4ee" stroke-opacity=".5"/>
+          <text x="100" y="10" fill="#cfe7f5" font-size="11">bevroren</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>De warme cirkel groeit mee met je schat. Elk seizoen duwt de vorst terug, en dorpen buiten je gloed halen de volgende winter misschien niet.</figcaption>
+    </figure>
+
+    <div>
+      <div class="label">Facties</div>
+      <div class="factions">
+        <div class="fac"><h4>De Blussers</h4><p>Ridders in grijs ijsstaal die vuur zien als de oerzonde. Ze vechten met water, vorst en kettingen. Hun leider is Hoogwachter Ysolde Marr.</p></div>
+        <div class="fac"><h4>De Vorstheren</h4><p>Krijgsheren die rijk worden van de winter: bont, ijshandel en macht over wie honger heeft. Zij willen helemaal niet dat het warmer wordt.</p></div>
+        <div class="fac"><h4>De dooidorpen</h4><p>Bevroren dorpen die je warmte beginnen te aanbidden. Dankbaarheid wordt snel een eis.</p></div>
+        <div class="fac"><h4>De warren onder de berg</h4><p>Goblins die de winter overleefden dicht bij het stervende hart van de berg. Zij voelen je als eersten, en volgen je als eersten.</p></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Je cast in deze wereld</div>
+      <dl class="cast" style="margin:0">
+        <div><dt>Vexar</dt><dd>Kwam ook uit, maar in de kelders van de Blussers. Hij werd opgevoed als hun wapen, zijn vuur geketend tot een koud blauw. Kun je je broer terugwinnen?</dd></div>
+        <div><dt>Mirelle</dt><dd>De laatste die nog weet wat draken waren. Haar hut is de enige warme plek in mijlen omtrek, want ze laat één oude drakenschub smeulen.</dd></div>
+        <div><dt>Aurelia</dt><dd>Dochter van Ysolde Marr. Ze leerde dat vuur kwaad is, en ziet rond jouw hol het eerste groene gras van haar leven.</dd></div>
+        <div><dt>Old Gnash &amp; Snikkit</dt><dd>Leiden de warren die je warmte volgt. Je eerste onderdanen, en je eerste verantwoordelijkheid.</dd></div>
+        <div><dt>The Grinder</dt><dd>Een vorsttrol die jaagt in de eindeloze nachten. Zonlicht maakt trollen tot steen, dus in een wereld zonder zon heersen zij. <i>Sunrise Statue</i> wordt hier een sleutelmoment.</dd></div>
+      </dl>
+    </div>
+
+    <div class="two">
+      <div>
+        <div class="label">Je meters</div>
+        <div class="meters">
+          <div class="meter"><b>Gloed</b><span>Hoeveel vuur je aan het land geeft en hoeveel je voor jezelf houdt.</span><div class="bar"><i style="width:44%"></i></div></div>
+          <div class="meter"><b>Hoop &amp; Vrees</b><span>Wat mensen voelen als ze je zien: redding of monster. Allebei geven ze macht, elk op een andere manier.</span><div class="bar"><i style="width:58%"></i></div></div>
+          <div class="meter"><b>Wildheid</b><span>Hoeveel van jou beest is en hoeveel verstand. Wild vuur is sterker, maar verbrandt soms wat je wilde verwarmen.</span><div class="bar"><i style="width:30%"></i></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="label">Hoe het speelt</div>
+        <div class="plays">
+          <div class="play"><b>Kaart</b><span>Een bevroren rijk dat zichtbaar ontdooit waar jij heerst. Seizoenen zijn beurten, en elke winter duwt de vorst terug.</span></div>
+          <div class="play"><b>Keuzes</b><span>Dorpen hebben warmte nodig voor de winter komt. Je kunt ze niet allemaal redden.</span></div>
+          <div class="play"><b>Gevechten</b><span>Vuur tegen vorst. De Blussers vechten met waterlansen en ijs, dus element en timing maken het verschil.</span></div>
+          <div class="play"><b>Het hol</b><span>Een haardgrot in een slapende vulkaan. Waar je je schat legt, bepaalt hoe ver de warmte reikt.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Jouw element in deze wereld</div>
+      <div class="elements">
+        <div class="el fire"><b>Vuur</b><span>De sterkste dooi. Je gebied groeit het snelst.</span></div>
+        <div class="el shadow"><b>Schaduw</b><span>Warmte die niemand ziet aankomen. Ideaal tegen de Blussers.</span></div>
+        <div class="el gold"><b>Goud</b><span>Je schat straalt verder. Minder goud, meer dooi.</span></div>
+        <div class="el fluid"><b>Vloeibaar</b><span>Laat bevroren rivieren weer stromen en opent nieuwe routes.</span></div>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="tag">Openingsscène · zo zou het in de game klinken</div>
+      <p>The egg has been cooling for three hundred years. Then a hot spring shifts, a stone cracks, and something inside remembers how to burn. You break the shell to a sound no one in Emberveld has heard in living memory: water, running. All around your small, steaming body, the snow is going soft. Far to the north, in a hall of grey ice, a bell begins to ring.</p>
+      <div class="say"><span>Crawl toward the warmth</span><span>Listen to the bell</span><span>Breathe on the snow</span></div>
+    </div>
+
+    <div class="verdict">
+      <div class="vd tone"><h4>Toon</h4><p>Episch · melancholisch · hoopvol</p></div>
+      <div class="vd"><h4>Sterk</h4><p>Het sterkste beeld: een rode draak in de sneeuw en een kaart die ontdooit terwijl je speelt. Ideaal voor de Play Store.</p></div>
+      <div class="vd"><h4>Risico</h4><p>De toon kan zwaar worden. De goblins en Snikkit moeten de humor dragen.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ WORLD III ═════════════ -->
+<section class="world w3" id="wereld-3">
+  <div class="wrap">
+    <div class="w-head">
+      <div>
+        <div class="w-num">WERELD III</div>
+        <h2>Het Verdrag</h2>
+        <div class="en">In de game: The Hundredth Year</div>
+        <p class="hook">Elke honderd jaar sturen de koningen een kind de berg op.</p>
+      </div>
+      <div class="w-art"><img src="art/d-obsidian-ram.webp" alt="Geschilderde obsidiaanzwarte draak met ramshoorns" width="1000" height="780" loading="lazy"><span class="cap">obsidiaan, ramshoorns</span></div>
+    </div>
+
+    <div class="premise">
+      <div class="txt">
+        <p>Duizend jaar geleden vochten draken en mensen elkaar bijna uit. Daarna sloten ze het Verdrag: de draken krijgen de bergen, de mensen de valleien. Elke honderd jaar stuurt de kroon een koningskind naar de regerende draak, als gijzelaar, gezant en hoeder van het geheim van de vrede.</p>
+        <p>Je moeder hield het Verdrag zeshonderd jaar in stand. Ze stierf in de week dat jij uitkwam. Het honderdste jaar valt over drie seizoenen, en elke factie in het rijk herschrijft het Verdrag al in haar hoofd.</p>
+      </div>
+      <aside class="hoard">
+        <h3>Je schat is</h3>
+        <div class="is">je staatskas</div>
+        <p>Het Verdrag betaalt schatting. Elke bondgenoot, elk leger en elke gunst kost goud, en wie de grootste schat heeft, heeft de luidste stem. <i>Eternal Hoard</i> betekent hier: een vrede die je voor altijd moet blijven betalen.</p>
+      </aside>
+    </div>
+
+    <figure class="map" style="margin:0">
+      <div class="map-scroll">
+      <svg viewBox="0 0 640 400" role="img" aria-label="Kaart van de hooglanden en de valleikroon, gescheiden door de verdragsgrens" style="color:#d47a95">
+        <defs>
+          <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1320"/><stop offset=".48" stop-color="#22141c"/><stop offset="1" stop-color="#1a1418"/></linearGradient>
+          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="8" stroke="#8fd08a" stroke-opacity=".35" stroke-width="2"/></pattern>
+          <pattern id="fields" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 9 H18" stroke="#e8cfa0" stroke-opacity=".06"/></pattern>
+        </defs>
+        <rect width="640" height="400" fill="url(#g3)"/>
+        <path d="M0 168 C120 176 220 196 330 204 C440 212 540 224 640 236 L640 400 L0 400 Z" fill="url(#fields)"/>
+        <!-- disputed goblin band -->
+        <path d="M40 150 C110 156 170 166 220 176 L216 214 C166 204 106 194 36 188 Z" fill="url(#hatch)" stroke="#8fd08a" stroke-opacity=".4" stroke-width="1"/>
+        <!-- border -->
+        <path d="M0 168 C120 176 220 196 330 204 C440 212 540 224 640 236" fill="none" stroke="#d47a95" stroke-width="2.2" stroke-dasharray="10 6"/>
+        <!-- highlands -->
+        <g color="#d9b8c4">
+          <use href="#peak" x="160" y="52" width="58" height="44"/><use href="#peak" x="210" y="70" width="44" height="32"/><use href="#peak" x="120" y="74" width="42" height="30"/>
+          <use href="#peak" x="322" y="58" width="40" height="28"/><use href="#peak" x="380" y="84" width="44" height="32"/>
+          <use href="#peak" x="510" y="40" width="50" height="38"/><use href="#peak" x="556" y="58" width="44" height="32"/><use href="#peak" x="470" y="62" width="40" height="30"/>
+        </g>
+        <use href="#lair" x="177" y="102" width="24" height="24"/>
+        <text x="206" y="118" fill="#f0a060" font-size="13" font-style="italic">Moedertop · jouw hof</text>
+        <text x="548" y="104" fill="#f2dde4" font-size="13" text-anchor="middle">Verre toppen</text>
+        <text x="548" y="118" fill="#d47a95" font-size="11" font-style="italic" text-anchor="middle">de oude draken · Vexar</text>
+        <text x="380" y="140" fill="#d9b8c4" font-size="12" letter-spacing="4">HOOGLANDEN</text>
+        <text x="380" y="292" fill="#e8cfa0" fill-opacity=".8" font-size="12" letter-spacing="4">VALLEIKROON</text>
+        <text x="128" y="238" fill="#a9dca5" font-size="11" font-style="italic" text-anchor="middle">goblindiepten · geen stem</text>
+        <!-- treaty stone -->
+        <g transform="translate(330 204)"><rect x="-7" y="-11" width="14" height="20" rx="3" fill="#2a1a22" stroke="#f2dde4" stroke-width="1.3"/><line x1="-3" y1="-4" x2="3" y2="-4" stroke="#f2dde4"/><line x1="-3" y1="0" x2="3" y2="0" stroke="#f2dde4"/></g>
+        <text x="342" y="196" fill="#f2dde4" font-size="12" font-style="italic">Verdragsteen</text>
+        <!-- valley -->
+        <g color="#e8cfa0">
+          <use href="#crown" x="392" y="314" width="24" height="19"/>
+          <use href="#town" x="150" y="300" width="14" height="14"/>
+          <use href="#town" x="556" y="320" width="14" height="14"/>
+        </g>
+        <text x="404" y="352" fill="#f5e6c8" font-size="15" text-anchor="middle" font-weight="600">Corvane</text>
+        <text x="404" y="366" fill="#e8cfa0" font-size="11" font-style="italic" text-anchor="middle">jonge koning, ambitieuze regent</text>
+        <text x="157" y="330" fill="#f5e6c8" font-size="13" text-anchor="middle">Tollmere</text>
+        <text x="563" y="350" fill="#f5e6c8" font-size="13" text-anchor="middle">Brask</text>
+        <g color="#b9a7d6"><use href="#tower" x="500" y="238" width="12" height="18"/></g>
+        <text x="518" y="254" fill="#c9bce2" font-size="12" font-style="italic">Archief · Mirelle</text>
+        <text x="612" y="30" fill="#d47a95" font-size="16" letter-spacing="5" text-anchor="end" font-weight="600">HET VERDRAG</text>
+        <!-- legend -->
+        <g transform="translate(30 362)">
+          <line x1="0" y1="6" x2="26" y2="6" stroke="#d47a95" stroke-dasharray="10 6" stroke-width="2.2"/>
+          <text x="34" y="10" fill="#d9b8c4" font-size="11">verdragsgrens</text>
+          <rect x="120" y="0" width="16" height="12" fill="url(#hatch)" stroke="#8fd08a" stroke-opacity=".4"/>
+          <text x="142" y="10" fill="#d9b8c4" font-size="11">betwist</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>Elk seizoen komen gezanten naar de Verdragsteen met eisen, geschenken en dreigementen. De goblins zitten precies onder de grens en horen nergens bij.</figcaption>
+    </figure>
+
+    <div>
+      <div class="label">Facties</div>
+      <div class="factions">
+        <div class="fac"><h4>De Valleikroon</h4><p>Een jonge koning, een regent die het Verdrag liever breekt, en een hof vol ambitieuze huizen.</p></div>
+        <div class="fac"><h4>De Verdragshoeders</h4><p>Schrijvers en magiërs die de magie van het Verdrag bewaken. Breek je een clausule, dan betaal je een prijs.</p></div>
+        <div class="fac"><h4>De goblinclans</h4><p>Nooit opgenomen in het Verdrag. Ze willen een plaats aan tafel, of ze nemen de berg van onderuit.</p></div>
+        <div class="fac"><h4>De oude draken</h4><p>Draken van de verre toppen die vonden dat je moeder te zacht was. Ze steunen Vexar.</p></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Je cast in deze wereld</div>
+      <dl class="cast" style="margin:0">
+        <div><dt>Aurelia</dt><dd>Het verdragskind dat de berg op wordt gestuurd. Scherp, woedend, en de enige mens die de geheime clausule kent.</dd></div>
+        <div><dt>Vexar</dt><dd>Als eerstgeborene eist hij het Verdrag op, met de oude draken achter zich. Een opvolgingsoorlog binnen de familie.</dd></div>
+        <div><dt>Mirelle</dt><dd>De laatste levende schrijver van het Verdrag, eeuwen oud en eraan gebonden. Ze kan er niet over liegen, maar ze kiest wel wat ze zegt.</dd></div>
+        <div><dt>Old Gnash &amp; Snikkit</dt><dd>Goblin-gezanten die vertegenwoordiging eisen. Snikkit kan je kanselier worden.</dd></div>
+        <div><dt>The Grinder</dt><dd>Een trol die de regent stiekem de bergen in smokkelde, zodat het lijkt alsof jij de vrede brak.</dd></div>
+      </dl>
+    </div>
+
+    <div class="two">
+      <div>
+        <div class="label">Je meters</div>
+        <div class="meters">
+          <div class="meter"><b>Woord</b><span>De beloften die je houdt of breekt. In deze wereld is je woord een munt.</span><div class="bar"><i style="width:70%"></i></div></div>
+          <div class="meter"><b>Gewicht</b><span>Je politieke macht: schat plus bondgenoten.</span><div class="bar"><i style="width:40%"></i></div></div>
+          <div class="meter"><b>Gunst</b><span>Hoe elke factie over je denkt, en wat ze ervoor terug wil.</span><div class="bar"><i style="width:52%"></i></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="label">Hoe het speelt</div>
+        <div class="plays">
+          <div class="play"><b>Kaart</b><span>Gebieden met grenzen. Elk seizoen komen gezanten met eisen, geschenken en dreigementen.</span></div>
+          <div class="play"><b>Hofbeurten</b><span>Verdragen, huwelijken en verraad, uitgespeeld als onderhandelingen.</span></div>
+          <div class="play"><b>Gevechten</b><span>Minder vaak, maar zwaarder: duels met Vexar, belegeringen, sluipmoordenaars. Elk gevecht heeft politieke gevolgen.</span></div>
+          <div class="play"><b>Het hol</b><span>Je hof in de berg, met een troonzaal, gastvertrekken voor het verdragskind en een oorlogskamer.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Jouw element in deze wereld</div>
+      <div class="elements">
+        <div class="el fire"><b>Vuur</b><span>Angst als argument aan de onderhandelingstafel.</span></div>
+        <div class="el shadow"><b>Schaduw</b><span>Spionnen, geheimen en brieven die nooit aankomen.</span></div>
+        <div class="el gold"><b>Goud</b><span>De rijkste stem aan tafel. Elke gunst is te koop.</span></div>
+        <div class="el fluid"><b>Vloeibaar</b><span>Overtuigen en meebewegen met elke stroming aan het hof.</span></div>
+      </div>
+    </div>
+
+    <div class="scene">
+      <div class="tag">Openingsscène · zo zou het in de game klinken</div>
+      <p>Your mother's body is still warm when the first envoy arrives. He bows to her bones, not to you; he has not noticed you yet, coiled in the shadow of her wing, still wet from the shell. He clears his throat and unrolls a scroll as long as he is tall. "In accordance with the ninth clause of the Covenant," he begins, "and in light of recent events..." You decide, there and then, that you are going to eat him. Then you decide to listen first.</p>
+      <div class="say"><span>Let him finish</span><span>Step out of the shadow</span><span>Eat him anyway</span></div>
+    </div>
+
+    <div class="verdict">
+      <div class="vd tone"><h4>Toon</h4><p>Politiek · scherp · hofdrama</p></div>
+      <div class="vd"><h4>Sterk</h4><p>De meeste herspeelwaarde: elke keuze verschuift het hele rijk.</p></div>
+      <div class="vd"><h4>Risico</h4><p>Veel tekst en minder actie. Diplomatie leuk maken op een gsm is het moeilijkste van de drie.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ COMPARE ═════════════ -->
+<section class="compare" id="vergelijking">
+  <div class="wrap">
+    <h2>Naast elkaar</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th></th><th class="c1">I · Het Gestolen Goud</th><th class="c2">II · De Lange Winter</th><th class="c3">III · Het Verdrag</th></tr></thead>
+        <tbody>
+          <tr><th>Gevoel</th><td>Sluw en geestig</td><td>Episch en hoopvol</td><td>Politiek en scherp</td></tr>
+          <tr><th>Je schat is</th><td>Je erfenis</td><td>Je haard</td><td>Je staatskas</td></tr>
+          <tr><th>Wat je doet</th><td>Overvallen, terughalen, herinneren</td><td>Gebied claimen, ontdooien, beschermen</td><td>Onderhandelen, verbinden, verraden</td></tr>
+          <tr><th>Gevechten</th><td>Vaak, met list</td><td>Vaak, element tegen element</td><td>Zelden, maar zwaar</td></tr>
+          <tr><th>Sterkste beeld</th><td>Een kluis vol zingend goud</td><td>Een rode draak in de sneeuw</td><td>Een draak op een troon, met een kind aan zijn zijde</td></tr>
+          <tr><th>Past bij nu</th><td><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i></span>Humor en Snikkit passen naadloos</td><td><span class="dots"><i class="f"></i><i class="f"></i><i></i></span>Cast past, toon wordt ernstiger</td><td><span class="dots"><i class="f"></i><i class="f"></i><i></i></span>Aurelia centraal, veel nieuw schrijfwerk</td></tr>
+          <tr><th>Bouwwerk</th><td><span class="dots"><i class="f"></i><i class="f"></i><i></i></span>Middel</td><td><span class="dots"><i class="f"></i><i class="f"></i><i></i></span>Middel</td><td><span class="dots"><i class="f"></i><i class="f"></i><i class="f"></i></span>Groot</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ ADVICE ═════════════ -->
+<section class="advice" id="advies">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Mijn advies</div>
+      <h2 style="margin-top:10px">Wereld II, met de humor van I</h2>
+      <p class="pickline">De Lange Winter</p>
+      <ul>
+        <li>Het doel is meteen duidelijk: breng de warmte terug. Dat drijft een speler beter dan geld of politiek.</li>
+        <li>Je ziet je vooruitgang op de kaart. Elk stuk dat ontdooit, voelt als winst.</li>
+        <li>Vuur tegen vorst geeft de gevechten een logische kern, en je element krijgt echt gewicht.</li>
+        <li>Vexar als geketende broer die je kunt terugwinnen, heeft het meeste hart van de drie verhalen.</li>
+        <li>Voor de Play Store is een rode draak in de sneeuw je sterkste screenshot.</li>
+      </ul>
+    </div>
+    <div class="side">
+      <div class="box"><h4>Wat ik van I zou lenen</h4><p>De toon. Snikkit als schatbewaarder en goblins die over alles klagen, houden de lange winter licht. De naam <i>Eternal Hoard</i> blijft kloppen: je schat is het vuur dat nooit uitgaat.</p></div>
+      <div class="box"><h4>Liever I?</h4><p>Dan krijg je de geestigste game, die het dichtst bij de huidige versie blijft. Ook een goede keuze.</p></div>
+      <div class="box"><h4>Liever III?</h4><p>Dan wordt het een slimmere, tragere game met veel keuzes en minder actie. Het meeste werk, en het moeilijkst leuk te maken op een gsm.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════ NEXT ═════════════ -->
+<section class="next">
+  <div class="wrap">
+    <h2>Daarna</h2>
+    <ol class="steps">
+      <li><b>Jij kiest</b><span>I, II, III, of een mix zoals "II met de humor van I".</span></li>
+      <li><b>Wereldbijbel</b><span>Ik schrijf de kaart, geschiedenis, facties, personages en meters uit.</span></li>
+      <li><b>Eerste speelbaar stuk</b><span>Eén regio, het gevechtssysteem en het hol met de eerste upgrades.</span></li>
+      <li><b>Nieuwe schilderijen</b><span>Ik schrijf de prompts, jij genereert ze, net als bij de draken.</span></li>
+      <li><b>Bouwen en spelen</b><span>Je speelt het op eternalhoard.be en we sturen bij.</span></li>
+    </ol>
+    <p class="ask">Zeg gewoon <em>I</em>, <em>II</em> of <em>III</em>, of wat je wilt mengen, en ik begin aan de wereldbijbel.</p>
+  </div>
+</section>
+<footer class="wrap">Eternal Hoard · wereldconcepten · november 2026</footer>
+
+<script>
+// Nav highlight
+(() => {
+  const links = [...document.querySelectorAll('.nav a')];
+  const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => { if(e.isIntersecting){ links.forEach(l => l.classList.remove('on')); const a = map.get(e.target.id); if(a){ a.classList.add('on'); try{ a.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(_){} } } });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  map.forEach((_, id) => { const el = document.getElementById(id); if(el) io.observe(el); });
+})();
+// Ember drift in the hero
+(() => {
+  const c = document.getElementById('embers'); if(!c) return;
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const x = c.getContext('2d'); let W, H, P = [];
+  const size = () => { const r = c.getBoundingClientRect(); const d = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; c.width = W * d; c.height = H * d; x.setTransform(d,0,0,d,0,0); };
+  size(); addEventListener('resize', size);
+  const spawn = (y) => ({ x: Math.random() * W, y: y ?? H + 10, r: Math.random() * 1.8 + .6, vy: Math.random() * .5 + .25, vx: (Math.random() - .5) * .3, a: Math.random() * .6 + .3, t: Math.random() * 6 });
+  for(let i = 0; i < 46; i++) P.push(spawn(Math.random() * H));
+  const tick = () => {
+    x.clearRect(0, 0, W, H);
+    P.forEach((p, i) => {
+      p.y -= p.vy; p.t += .02; p.x += p.vx + Math.sin(p.t) * .2;
+      const fade = Math.min(1, p.y / (H * .6));
+      x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7);
+      x.fillStyle = `rgba(240,${120 + (p.r * 30 | 0)},60,${p.a * fade})`; x.fill();
+      if(p.y < -10) P[i] = spawn();
+    });
+    requestAnimationFrame(tick);
+  };
+  tick();
+})();
+</script>
