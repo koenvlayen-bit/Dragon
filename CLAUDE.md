@@ -62,7 +62,7 @@ All scene art for chapters 1–3 is in. Videos in: C01, C01b, C12, C15, C31, D04
 
 Open:
 - Saga-mode chapter 2 art: D36–D47 (prompts in `docs/prompts/saga-ch2.html` / `saga-ch2-prompts.txt`). Fallbacks in place.
-- Breath close-ups B1–B4 (+ optional video loops). Prompts are in the last chat; style: extreme close-up of jaws breathing the element, dark charcoal scales, pure black background, square 1:1.
+- Breath close-ups B1–B4 (+ optional video loops). Prompts in `docs/prompts/breath-B1-B4.txt`; style: extreme close-up of jaws breathing the element, dark charcoal scales, pure black background, square 1:1.
 - Optional videos for D17, D23, D25, C45, C48 (image-to-video, "slow 6-second cinematic loop, keep style and composition").
 - Optional: 16 idle videos of the dragon bodies (one per colour × horns) for the hatching; show with `mix-blend-mode:lighten` to lose the black background.
 - Feedback from testers (Dec 2026): hatching should be richer and more alive — first version done, continue there.
